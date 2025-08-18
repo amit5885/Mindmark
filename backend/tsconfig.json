@@ -9,7 +9,7 @@
     "module": "nodenext",
     "target": "esnext",
     "types": [],
-    // For nodejs:
+    // For nodejs:Exclude
     // "lib": ["esnext"],
     // "types": ["node"],
     // and npm install -D @types/node
@@ -34,6 +34,11 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
-  }
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/types/**/*.d.ts"
+  ]
 }
