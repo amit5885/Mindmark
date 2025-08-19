@@ -10,7 +10,11 @@ declare global {
   }
 }
 
-function userMiddleware(req: Request, res: Response, next: NextFunction) {
+export function userMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const authHeader =
       req.headers["authorization"] || req.headers["Authorization"];
@@ -40,5 +44,3 @@ function userMiddleware(req: Request, res: Response, next: NextFunction) {
     });
   }
 }
-
-export default userMiddleware;

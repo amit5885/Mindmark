@@ -27,23 +27,22 @@ const userSchema = new Schema({
 });
 
 const contentSchema = new Schema({
+  title: String,
   link: String,
-  type: String,
-  title: String,
-  tags: { type: ObjectId, ref: "tag" },
-  userId: { type: ObjectId, ref: "user" },
-});
-
-const tagSchema = new Schema({
-  title: String,
+  type: {
+    type: String,
+    enum: ["article", "post", "document", "tweet", "link"],
+    default: "post",
+  },
+  tags: [{ type: String }],
+  userId: { type: ObjectId, ref: "user", required: true },
 });
 
 const linkSchema = new Schema({
   hash: String,
-  userId: { type: ObjectId, ref: "user" },
+  userId: { type: ObjectId, ref: "user", required: true, unique: true },
 });
 
 export const userModel = mongoose.model("user", userSchema);
 export const contentModel = mongoose.model("content", contentSchema);
-export const tagModel = mongoose.model("tag", tagSchema);
 export const linkModel = mongoose.model("link", linkSchema);
