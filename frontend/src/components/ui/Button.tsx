@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 type variant = "primary" | "secondary";
 
-export interface ButtonProps {
+interface ButtonProps {
   variant: variant;
   size?: "sm" | "md" | "lg";
   text: string;

@@ -8,6 +8,7 @@ import { userModel, contentModel, linkModel } from "./db.ts";
 import { connectDB } from "./db.ts";
 import { JWT_USER_SECRET } from "./config.ts";
 import { userMiddleware } from "./middleware.ts";
+import { Random } from "./utils.ts";
 
 dotenv.config();
 
@@ -81,9 +82,7 @@ app.post("/api/v1/signin", async (req, res) => {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    const token = jwt.sign({ id: user._id }, JWT_USER_SECRET!, {
-      expiresIn: "1d",
-    });
+    const token = jwt.sign({ id: user._id }, JWT_USER_SECRET!);
 
     res.status(200).json({ message: "Login successful", token });
   } catch (error) {
@@ -179,9 +178,86 @@ app.delete("/api/v1/content", userMiddleware, async (req, res) => {
   }
 });
 
-app.post("/api/v1/brain/share", (req, res) => {});
+app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
+  try {
+    const share = z.boolean().parse(req.body.share);
+    if (share) {
+      const existingLink = await linkModel.findOne({
+        userId: req.userId,
+      });
 
-app.get("/api/v1/brain/:shareLink", (req, res) => {});
+      if (existingLink) {
+        return res.status(200).json({
+          message: existingLink.hash,
+        });
+      }
+
+      const hash = Random(14);
+      linkModel.create({
+        userId: req.userId,
+        hash: hash,
+      });
+
+      res.status(200).json({
+        message: hash,
+      });
+    } else {
+      linkModel.deleteOne({
+        userId: req.userId,
+      });
+      res.status(200).json({
+        message: "Link removed successfully",
+      });
+    }
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({
+        message: "Validation failed at brain/share",
+        error: error.issues,
+      });
+    } else {
+      console.log(error);
+      res.status(500).json({
+        message: "Internal server error",
+      });
+    }
+  }
+});
+
+app.get("/api/v1/brain/:shareLink", async (req, res) => {
+  try {
+    const shareLink = req.params.shareLink;
+
+    const link = await linkModel.findOne({ hash: shareLink });
+
+    if (!link) {
+      return res.status(400).json({ message: "Link not found" });
+    }
+
+    const content = await contentModel.findOne({ userId: link.userId });
+    const user = await userModel.findOne({ _id: link.userId });
+    if (!user) {
+      return res.status(400).json({ message: "User not found" });
+    }
+
+    res.status(200).json({
+      username: user.username,
+      content,
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({
+        message: "Validation failed",
+        error: error.issues,
+      });
+    } else {
+      console.log(error);
+      res.status(500).json({
+        message: "Internal server error",
+      });
+    }
+  }
+});
 
 async function startServer() {
   await connectDB(); // Ensure DB connection before starting the server
