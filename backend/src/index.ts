@@ -9,11 +9,13 @@ import { connectDB } from "./db.ts";
 import { JWT_USER_SECRET } from "./config.ts";
 import { userMiddleware } from "./middleware.ts";
 import { Random } from "./utils.ts";
+import cors from "cors";
 
 dotenv.config();
 
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 const signupSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
@@ -29,9 +31,13 @@ const contentSchema = z.object({
   title: z.string(),
   link: z.string(),
   type: z
-    .enum(["article", "post", "document", "tweet", "link"])
-    .default("post"),
+    .enum(["article", "document", "twitter", "youtube"])
+    .default("twitter"),
   tags: z.array(z.string()).optional(),
+});
+
+const deleteSchema = z.object({
+  contentId: z.string(),
 });
 
 app.post("/api/v1/signup", async (req, res) => {
@@ -52,7 +58,7 @@ app.post("/api/v1/signup", async (req, res) => {
 
     await newUser.save();
 
-    res.status(201).json({ message: "User created successfully" });
+    res.status(200).json({ message: "User created successfully" });
   } catch (error) {
     if (error instanceof z.ZodError) {
       res.status(400).json({
@@ -135,7 +141,7 @@ app.post("/api/v1/content", userMiddleware, async (req, res) => {
     });
 
     await newContent.save();
-    res.status(201).json({
+    res.status(200).json({
       message: "Content created successfully",
     });
   } catch (error) {
@@ -155,7 +161,9 @@ app.post("/api/v1/content", userMiddleware, async (req, res) => {
 
 app.delete("/api/v1/content", userMiddleware, async (req, res) => {
   try {
-    const contentId = req.body.contentId;
+    const { contentId } = deleteSchema.parse(req.body);
+
+    console.log("Content ID:", contentId);
 
     await contentModel.deleteOne({
       _id: contentId,

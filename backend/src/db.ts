@@ -31,8 +31,8 @@ const contentSchema = new Schema({
   link: String,
   type: {
     type: String,
-    enum: ["article", "post", "document", "tweet", "link"],
-    default: "post",
+    enum: ["article", "document", "twitter", "youtube"],
+    default: "twitter",
   },
   tags: [{ type: String }],
   userId: { type: ObjectId, ref: "user", required: true },

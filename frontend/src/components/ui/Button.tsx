@@ -8,12 +8,14 @@ interface ButtonProps {
   text: string;
   startIcon?: ReactElement;
   endIcon?: ReactElement;
+  fullWidth?: boolean;
+  loading?: boolean;
   onClick?: () => void;
 }
 
 const variantStyle = {
-  primary: "bg-purple-600 hover:bg-purple-700 text-white",
-  secondary: "bg-purple-400 hover:bg-purple-500 text-white",
+  primary: "bg-purple-600  text-white",
+  secondary: "bg-purple-200  text-purple-600",
 };
 
 const sizeStyles = {
@@ -22,18 +24,38 @@ const sizeStyles = {
   sm: "px-2 py-1 text-sm rounded-sm",
 };
 
-export const Button = (props: ButtonProps) => {
+const defaultStyles =
+  "px-0 py-2 gap-2 text-md rounded-md font-light flex justify-center items-center cursor-pointer";
+
+export const Button = ({
+  variant,
+  size,
+  text,
+  startIcon,
+  endIcon,
+  fullWidth,
+  loading,
+  onClick,
+}: ButtonProps) => {
   return (
     <button
       className={
-        sizeStyles[props.size || "md"] + " " + variantStyle[props.variant]
+        sizeStyles[size || "md"] +
+        " " +
+        variantStyle[variant] +
+        " " +
+        defaultStyles +
+        " " +
+        `${fullWidth ? "w-full flex justify-center items-center" : ""}` +
+        " " +
+        `${loading ? "opacity-50" : ""}`
       }
+      disabled={loading}
+      onClick={onClick}
     >
-      <div className="flex items-center gap-1">
-        {props.startIcon}
-        {props.text}
-        {props.endIcon}
-      </div>
+      {startIcon}
+      {text}
+      {endIcon}
     </button>
   );
 };
