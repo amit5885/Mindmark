@@ -10,7 +10,7 @@ export function Sidebar() {
         <div className="text-purple-600">
           <Logo />
         </div>
-        Brainly
+        Mindmark
       </div>
       <div className="flex flex-col gap-2 pt-8">
         <SidebarItem text="Twitter" icon={<TwitterIcon />} />
