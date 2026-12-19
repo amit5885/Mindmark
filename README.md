@@ -41,8 +41,34 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - The API refuses to start if its settings are invalid or the database is
   unreachable, and says why.
 - Database changes are SQL migrations in `apps/api/drizzle`, generated from
-  the schema with `pnpm db:generate`, reviewed, committed, and applied on
-  purpose with `pnpm db:migrate` (never automatically at startup).
+  the schema with `pnpm db:generate --name=what_changed`, reviewed,
+  committed, and applied on purpose with `pnpm db:migrate` (never
+  automatically at startup).
+
+## Database
+
+Tables live in `apps/api/src/database/schema`. The database itself enforces
+the important rules (unique emails, a card's tags belong to the same user,
+one share link per user, ...), so bad data is refused even if app code has
+a bug.
+
+| Table | Holds |
+|---|---|
+| `users` | email (lowercase, unique), display name, password hash |
+| `contents` | saved links shown as cards: type, title, URL |
+| `tags` | each user's own tags (unique per user, ignoring case) |
+| `content_tags` | which card has which tag |
+| `share_links` | the public share token, at most one per user |
+
+Deleting a user deletes everything they own. Deleting a tag removes it from
+cards; deleting a card removes its tag links. Deletes are permanent.
+
+## Tests
+
+`pnpm test:e2e` runs against a separate database, `mindmark_test`
+(`TEST_DATABASE_URL` in `apps/api/.env`). Each run drops and recreates it from
+the migrations, so your development data is never touched. The tests refuse
+to run if the database name does not end in `_test`.
 
 ## Scripts
 

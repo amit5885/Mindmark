@@ -1,4 +1,7 @@
 // Drizzle table definitions. Every table is exported from this file, so both
 // the app and drizzle-kit (which generates migrations from it) see the same
-// schema. Tables are added in the database-schema step.
-export {};
+// schema.
+export * from "./users.js";
+export * from "./contents.js";
+export * from "./tags.js";
+export * from "./share-links.js";
