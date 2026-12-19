@@ -9,6 +9,10 @@ dist
 !.env.example
 *.local
 
+# Browser test results
+playwright-report
+test-results
+
 # Logs
 *.log
 

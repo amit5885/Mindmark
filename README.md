@@ -168,6 +168,14 @@ cards; deleting a card removes its tag links. Deletes are permanent.
 the migrations, so your development data is never touched. The tests refuse
 to run if the database name does not end in `_test`.
 
+`pnpm test:browser` clicks through the whole app in a real Chromium (Playwright):
+sign up, cards, filters, staying signed in after the access token expires,
+and sharing. It starts its own API (port 3100) and website (port 5174) on a
+fresh `mindmark_browser_test` database (`BROWSER_TEST_DATABASE_URL` to change
+it), so it can run next to the dev servers. Pages can't reach the internet
+during these tests. The first time, install the browser with
+`pnpm --filter @mindmark/web exec playwright install chromium`.
+
 ## Scripts
 
 | Command | What it does |
@@ -179,6 +187,7 @@ to run if the database name does not end in `_test`.
 | `pnpm lint` | Lint the whole repo with one shared config |
 | `pnpm test` | Unit tests (no database needed) |
 | `pnpm test:e2e` | End-to-end API tests (needs `pnpm db:up`) |
+| `pnpm test:browser` | Browser tests of the whole app (needs `pnpm db:up`) |
 | `pnpm db:generate` | Create a migration from schema changes |
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:up` / `pnpm db:down` | Start / stop the local database (data is kept) |

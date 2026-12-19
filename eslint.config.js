@@ -31,6 +31,12 @@ export default tseslint.config([
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
+    // Browser tests run in Node, not React: Playwright's `use` is no hook.
+    files: ["apps/web/e2e/**", "apps/web/playwright.config.ts"],
+    languageOptions: { globals: globals.node },
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
+  {
     files: ["apps/api/**/*.ts"],
     languageOptions: {
       globals: globals.node,

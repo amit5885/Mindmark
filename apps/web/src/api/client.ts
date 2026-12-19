@@ -37,6 +37,13 @@ const NETWORK_ERROR: ErrorBody = {
   message: "Can't reach Mindmark. Check your connection and try again.",
 };
 
+/**
+ * A 401 from these means wrong credentials (or a refresh that failed), not an
+ * expired access token, so they are never refreshed and retried. Everything
+ * else is, including GET /auth/me: that's what a reload after 15 minutes asks.
+ */
+const NO_REFRESH = new Set(["/auth/signin", "/auth/signup", "/auth/refresh"]);
+
 let refreshing: Promise<boolean> | null = null;
 
 /** Refreshes the session; true if requests can be retried. One at a time. */
@@ -93,8 +100,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   let res = await send(path, options);
 
-  // Sign-in routes answer 401 for a wrong password, not an expired token.
-  if (res.status === 401 && !path.startsWith("/auth/")) {
+  if (res.status === 401 && !NO_REFRESH.has(path)) {
     if (await refreshSession()) res = await send(path, options);
   }
 

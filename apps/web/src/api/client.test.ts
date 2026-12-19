@@ -83,6 +83,14 @@ describe("api client", () => {
       expect(fake.callsTo("POST /auth/refresh")).toHaveLength(1);
     });
 
+    it("refreshes for /auth/me, which every reload asks first", async () => {
+      fakeApi({
+        "GET /auth/me": [expired, ok({ user: { id: "u" } })],
+        "POST /auth/refresh": ok({}),
+      });
+      await expect(api("/auth/me")).resolves.toEqual({ user: { id: "u" } });
+    });
+
     it("never refreshes for sign-in routes (401 there means wrong password)", async () => {
       const fake = fakeApi({ "POST /auth/signin": errorReply(401, "Invalid email or password") });
       await expect(api("/auth/signin", { method: "POST", body: {} })).rejects.toMatchObject({

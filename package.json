@@ -21,7 +21,8 @@
     "db:migrate": "pnpm build:shared && pnpm --filter @mindmark/api db:migrate",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f postgres"
+    "db:logs": "docker compose logs -f postgres",
+    "test:browser": "pnpm build:shared && pnpm --filter @mindmark/web test:browser"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
