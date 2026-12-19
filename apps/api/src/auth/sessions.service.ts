@@ -19,7 +19,7 @@ export interface IssuedSession {
 
 type RotateOutcome =
   | { kind: "rotated"; session: IssuedSession }
-  | { kind: "rejected"; message: string };
+  | { kind: "rejected"; message: string; retry?: true };
 
 /**
  * Creates, rotates and ends login sessions (refresh tokens).
@@ -104,7 +104,7 @@ export class SessionsService {
       if (justRotated && sameHash(presented, session.previousTokenHash)) {
         // Another tab won the race moments ago; its new cookie is already in
         // the browser. Reject this one without ending the session.
-        return { kind: "rejected", message: "Session was just refreshed, retry" };
+        return { kind: "rejected", message: "Session was just refreshed, retry", retry: true };
       }
 
       await tx.delete(sessions).where(eq(sessions.id, session.id));
@@ -114,7 +114,12 @@ export class SessionsService {
       return { kind: "rejected", message: "Not signed in" };
     });
 
-    if (outcome.kind === "rejected") throw new UnauthorizedException(outcome.message);
+    if (outcome.kind === "rejected") {
+      // details.retry tells the website to simply retry, not to sign out.
+      throw new UnauthorizedException(
+        outcome.retry ? { message: outcome.message, details: { retry: true } } : outcome.message,
+      );
+    }
     return outcome.session;
   }
 

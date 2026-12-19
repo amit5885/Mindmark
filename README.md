@@ -32,6 +32,20 @@ pnpm dev:web                           # website at http://localhost:5173
 
 Check the API with `curl localhost:3000/api/v1/health`.
 
+## Website
+
+`apps/web` is React + Vite + Tailwind, with TanStack Query for API data.
+
+- Calls the API at `/api/v1` on its own address. In development Vite forwards
+  `/api` to `http://localhost:3000` (set `API_URL` to change it), so run
+  `pnpm dev:api` and `pnpm dev:web` together.
+- `src/api/client.ts` is the only place that calls the API. When the access
+  token expires it refreshes the session once and retries, so users stay
+  signed in for the whole 30-day session.
+- Forms check input with the same shared rules as the API before sending.
+- `pnpm --filter @mindmark/web test` runs the component tests (no API needed:
+  a fake API stands in for it).
+
 ## Shared package
 
 `packages/shared` holds what the API and the website must agree on: the input

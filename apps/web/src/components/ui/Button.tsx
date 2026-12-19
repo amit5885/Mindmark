@@ -11,6 +11,8 @@ interface ButtonProps {
   fullWidth?: boolean;
   loading?: boolean;
   onClick?: () => void;
+  /** "submit" inside a form; defaults to "button" so it never submits by accident. */
+  type?: "button" | "submit";
 }
 
 const variantStyle = {
@@ -36,6 +38,7 @@ export const Button = ({
   fullWidth,
   loading,
   onClick,
+  type = "button",
 }: ButtonProps) => {
   return (
     <button
@@ -50,7 +53,9 @@ export const Button = ({
         " " +
         `${loading ? "opacity-50" : ""}`
       }
+      type={type}
       disabled={loading}
+      aria-busy={loading || undefined}
       onClick={onClick}
     >
       {startIcon}

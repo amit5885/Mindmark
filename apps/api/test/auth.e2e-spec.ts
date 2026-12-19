@@ -296,7 +296,12 @@ describe("auth (e2e)", () => {
       expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
       const winner = results.find((r) => r.status === 200)!;
       const loser = results.find((r) => r.status === 401)!;
-      expect(loser.body.message).toBe("Session was just refreshed, retry");
+      expect(loser.body).toEqual({
+        statusCode: 401,
+        error: "Unauthorized",
+        message: "Session was just refreshed, retry",
+        details: { retry: true },
+      });
 
       // The session survived, and the winner's token keeps working.
       const next = setCookie(winner, "mm_refresh")!.value;

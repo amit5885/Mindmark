@@ -1,58 +1,76 @@
-import axios from "axios";
-import { useRef } from "react";
+import { signupSchema } from "@mindmark/shared";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { errorMessage, fieldErrors } from "../api/errors";
+import { useSignup } from "../auth/useAuth";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
-import { BACKEND_URL } from "../config";
-import { useNavigate } from "react-router-dom";
+import { validate } from "../lib/validate";
+import { AuthLayout } from "./AuthLayout";
 
 export function Signup() {
-  const usernameRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const [values, setValues] = useState({ email: "", displayName: "", password: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const signup = useSignup();
   const navigate = useNavigate();
 
-  async function signupSubmit() {
-    const username = usernameRef.current?.value;
-    const password = passwordRef.current?.value;
-
-    if (username && password) {
-      try {
-        const response = await axios.post(BACKEND_URL + "/api/v1/signup", {
-          username,
-          password,
-        });
-
-        if (response.status === 200) {
-          alert("Signup successful");
-          navigate("/signin");
-          console.log(response.data);
-          console.log(response.data.message);
-        } else {
-          alert("Signup failed");
-        }
-      } catch (error) {
-        alert("Error occurred during signup");
-        console.error(error);
-      }
-    } else {
-      alert("Please enter both username and password");
-    }
+  function submit() {
+    // Same rules as the API (shared package), so problems show up at once.
+    const result = validate(signupSchema, values);
+    if (!result.ok) return setErrors(result.errors);
+    setErrors({});
+    signup.mutate(result.data, {
+      // Signing up also signs in.
+      onSuccess: () => navigate("/dashboard", { replace: true }),
+      onError: (error) => setErrors(fieldErrors(error)),
+    });
   }
-  return (
-    <div className="h-screen w-screen  bg-gray-200 flex justify-center items-center">
-      <div className="bg-white rounded  min-w-48 p-8">
-        <Input ref={usernameRef} placeholder="Username" />
-        <Input ref={passwordRef} placeholder="Password" />
 
-        <div className="flex justify-center">
-          <Button
-            variant="primary"
-            text="Signup"
-            fullWidth={true}
-            loading={false}
-            onClick={signupSubmit}
-          />
-        </div>
+  const set = (field: keyof typeof values) => (value: string) =>
+    setValues((v) => ({ ...v, [field]: value }));
+
+  return (
+    <AuthLayout
+      title="Create your account"
+      onSubmit={submit}
+      formError={signup.isError && !Object.keys(errors).length ? errorMessage(signup.error) : undefined}
+      footer={{ text: "Already have an account?", linkText: "Sign in", to: "/signin" }}
+    >
+      <Input
+        label="Email"
+        type="email"
+        name="email"
+        autoComplete="email"
+        value={values.email}
+        onChange={set("email")}
+        error={errors.email}
+      />
+      <Input
+        label="Display name"
+        name="displayName"
+        autoComplete="nickname"
+        value={values.displayName}
+        onChange={set("displayName")}
+        error={errors.displayName}
+      />
+      <Input
+        label="Password (at least 8 characters)"
+        type="password"
+        name="password"
+        autoComplete="new-password"
+        value={values.password}
+        onChange={set("password")}
+        error={errors.password}
+      />
+      <div className="m-2">
+        <Button
+          type="submit"
+          variant="primary"
+          text={signup.isPending ? "Creating account…" : "Sign up"}
+          fullWidth
+          loading={signup.isPending}
+        />
       </div>
-    </div>
+    </AuthLayout>
   );
 }

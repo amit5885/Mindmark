@@ -1,58 +1,68 @@
-import axios from "axios";
-import { useRef } from "react";
+import { signinSchema } from "@mindmark/shared";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { errorMessage, fieldErrors } from "../api/errors";
+import { useSignin } from "../auth/useAuth";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
-import { BACKEND_URL } from "../config";
-import { useNavigate } from "react-router-dom";
+import { validate } from "../lib/validate";
+import { AuthLayout } from "./AuthLayout";
 
 export function Signin() {
-  const usernameRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const [values, setValues] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const signin = useSignin();
   const navigate = useNavigate();
+  // Back to the page that sent the user here, if any.
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/dashboard";
 
-  async function signinSubmit() {
-    const username = usernameRef.current?.value;
-    const password = passwordRef.current?.value;
-
-    if (username && password) {
-      try {
-        const response = await axios.post(BACKEND_URL + "/api/v1/signin", {
-          username,
-          password,
-        });
-
-        if (response.status === 200) {
-          const jwt = response.data.token;
-          localStorage.setItem("token", jwt);
-
-          navigate("/dashboard");
-        } else {
-          alert("Signin failed");
-        }
-      } catch (error) {
-        alert("Error occurred during signin");
-        console.error(error);
-      }
-    } else {
-      alert("Please enter both username and password");
-    }
+  function submit() {
+    const result = validate(signinSchema, values);
+    if (!result.ok) return setErrors(result.errors);
+    setErrors({});
+    signin.mutate(result.data, {
+      onSuccess: () => navigate(from, { replace: true }),
+      onError: (error) => setErrors(fieldErrors(error)),
+    });
   }
-  return (
-    <div className="h-screen w-screen  bg-gray-200 flex justify-center items-center">
-      <div className="bg-white rounded  min-w-48 p-8">
-        <Input ref={usernameRef} placeholder="Username" />
-        <Input ref={passwordRef} placeholder="Password" />
 
-        <div className="flex justify-center">
-          <Button
-            variant="primary"
-            text="Signin"
-            fullWidth={true}
-            loading={false}
-            onClick={signinSubmit}
-          />
-        </div>
+  const set = (field: keyof typeof values) => (value: string) =>
+    setValues((v) => ({ ...v, [field]: value }));
+
+  return (
+    <AuthLayout
+      title="Sign in"
+      onSubmit={submit}
+      formError={signin.isError && !Object.keys(errors).length ? errorMessage(signin.error) : undefined}
+      footer={{ text: "No account yet?", linkText: "Sign up", to: "/signup" }}
+    >
+      <Input
+        label="Email"
+        type="email"
+        name="email"
+        autoComplete="email"
+        value={values.email}
+        onChange={set("email")}
+        error={errors.email}
+      />
+      <Input
+        label="Password"
+        type="password"
+        name="password"
+        autoComplete="current-password"
+        value={values.password}
+        onChange={set("password")}
+        error={errors.password}
+      />
+      <div className="m-2">
+        <Button
+          type="submit"
+          variant="primary"
+          text={signin.isPending ? "Signing in…" : "Sign in"}
+          fullWidth
+          loading={signin.isPending}
+        />
       </div>
-    </div>
+    </AuthLayout>
   );
 }

@@ -27,6 +27,15 @@ export interface DuplicateLinkDetails {
   existingId: string | null;
 }
 
+/**
+ * `details` of a 401 from POST /auth/refresh when another tab refreshed the
+ * same session a moment earlier. Its new cookie is already in the browser:
+ * retry the request instead of signing out.
+ */
+export interface RefreshRetryDetails {
+  retry: true;
+}
+
 /** What the API ever reveals about a user to themselves. */
 export interface PublicUser {
   id: string;
