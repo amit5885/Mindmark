@@ -65,6 +65,29 @@ marked `@Public()`.
 - `JWT_ACCESS_SECRET` must be set (32+ characters); the API won't start
   without it.
 
+## Cards
+
+Routes under `/api/v1` (all require sign-in):
+
+| Route | Does |
+|---|---|
+| `POST /contents` | Save a link: `{ url, title, type?, tags? }` |
+| `GET /contents` | Your cards, newest first, 50 per page. `?tag=ai&type=youtube&cursor=...&limit=...` |
+| `GET /contents/:id` | One card |
+| `PATCH /contents/:id` | Change `title`, `type` and/or `tags` (tags are replaced) |
+| `DELETE /contents/:id` | Delete a card |
+| `GET /tags` | Your tags with how many cards each has |
+
+- Only `http://` and `https://` links are accepted.
+- The type is detected from the link (YouTube, X/Twitter, `.pdf` = document,
+  otherwise article) unless you choose one.
+- Saving a link you already saved answers 409 with `details.existingId`.
+  Links are compared after cleanup: host case, `www.`, trailing `/`,
+  `#fragment` and `utm_*` parameters are ignored.
+- Another user's card answers 404, exactly like a card that doesn't exist.
+- Paging uses `nextCursor` from the previous response; it never skips or
+  repeats cards, even when cards are added in between.
+
 ## Database
 
 Tables live in `apps/api/src/database/schema`. The database itself enforces

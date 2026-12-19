@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { createdAt, id } from "./columns.js";
+import { check, index, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { createdAt, id, timestampMs } from "./columns.js";
 import { users } from "./users.js";
 
 /**
@@ -20,8 +20,8 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     previousTokenHash: text("previous_token_hash"),
-    rotatedAt: timestamp("rotated_at", { withTimezone: true }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    rotatedAt: timestampMs("rotated_at"),
+    expiresAt: timestampMs("expires_at").notNull(),
     createdAt: createdAt(),
   },
   (t) => [

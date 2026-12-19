@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { isUuid } from "../common/uuid.js";
 
 /**
  * A refresh token is "<session id>.<secret>". The id finds the session row
@@ -10,7 +11,6 @@ export interface RefreshToken {
   secret: string;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SECRET = /^[A-Za-z0-9_-]{43}$/; // 32 bytes, base64url, no padding
 
 export function newSecret(): string {
@@ -26,7 +26,7 @@ export function parseRefreshToken(raw: unknown): RefreshToken | null {
   if (typeof raw !== "string") return null;
   const [sessionId, secret, ...rest] = raw.split(".");
   if (rest.length > 0 || !sessionId || !secret) return null;
-  if (!UUID.test(sessionId) || !SECRET.test(secret)) return null;
+  if (!isUuid(sessionId) || !SECRET.test(secret)) return null;
   return { sessionId, secret };
 }
 

@@ -65,6 +65,7 @@ describe("database schema", () => {
         type: "youtube",
         title: "A video",
         url: "https://youtube.com/watch?v=1",
+        normalizedUrl: "https://youtube.com/watch?v=1",
       })
       .returning();
     return content!;
@@ -152,6 +153,7 @@ describe("database schema", () => {
           type: "twitter",
           title: "x",
           url: "https://x.com/a",
+          normalizedUrl: "https://x.com/a",
         }),
         FOREIGN_KEY,
         "contents_user_id_users_id_fk",
@@ -167,9 +169,57 @@ describe("database schema", () => {
           type: "instagram" as never,
           title: "x",
           url: "https://instagram.com/p/1",
+          normalizedUrl: "https://instagram.com/p/1",
         }),
         INVALID_VALUE,
       );
+    });
+
+    it("rejects saving the same (cleaned) link twice for one user", async () => {
+      const user = await createUser();
+      await createContent(user.id);
+      await expectDbError(
+        t.db.insert(contents).values({
+          userId: user.id,
+          type: "youtube",
+          title: "Same video again",
+          url: "https://www.youtube.com/watch?v=1",
+          normalizedUrl: "https://youtube.com/watch?v=1",
+        }),
+        UNIQUE,
+        "contents_user_id_normalized_url_key",
+      );
+    });
+
+    it("lets two users save the same link", async () => {
+      const a = await createUser("a@example.com");
+      const b = await createUser("b@example.com");
+      await createContent(a.id);
+      await expect(createContent(b.id)).resolves.toMatchObject({ userId: b.id });
+    });
+
+    it.each(["javascript:alert(1)", "ftp://example.com/x", "example.com"])(
+      "rejects a link that isn't http(s): %s",
+      async (url) => {
+        const user = await createUser();
+        await expectDbError(
+          t.db
+            .insert(contents)
+            .values({ userId: user.id, type: "article", title: "x", url, normalizedUrl: url }),
+          CHECK,
+          "contents_url_http",
+        );
+      },
+    );
+
+    it("stores timestamps with millisecond precision", async () => {
+      const user = await createUser();
+      const content = await createContent(user.id);
+      const { rows } = await t.pool.query<{ exact: string }>(
+        "SELECT to_char(created_at, 'US') AS exact FROM contents WHERE id = $1",
+        [content.id],
+      );
+      expect(Number(rows[0]!.exact) % 1000).toBe(0);
     });
 
     it("rejects a blank title", async () => {
@@ -180,6 +230,7 @@ describe("database schema", () => {
           type: "article",
           title: "   ",
           url: "https://example.com",
+          normalizedUrl: "https://example.com",
         }),
         CHECK,
         "contents_title_length",
@@ -194,6 +245,7 @@ describe("database schema", () => {
           type: "article",
           title: "Long",
           url: `https://example.com/${"a".repeat(2048)}`,
+          normalizedUrl: `https://example.com/${"a".repeat(2048)}`,
         }),
         CHECK,
         "contents_url_length",

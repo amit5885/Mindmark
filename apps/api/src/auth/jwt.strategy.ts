@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import type { Request } from "express";
 import { ExtractJwt, Strategy } from "passport-jwt";
+import { isUuid } from "../common/uuid.js";
 import { ENV } from "../config/config.module.js";
 import type { Env } from "../config/env.js";
 import { ACCESS_COOKIE } from "./auth.constants.js";
@@ -10,8 +11,6 @@ import { ACCESS_COOKIE } from "./auth.constants.js";
 export interface AuthUser {
   userId: string;
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Reads the access token from its cookie and verifies signature and expiry. */
 @Injectable()
@@ -32,7 +31,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
   }
 
   validate(payload: { sub?: unknown }): AuthUser | false {
-    if (typeof payload.sub !== "string" || !UUID.test(payload.sub)) return false;
+    if (!isUuid(payload.sub)) return false;
     return { userId: payload.sub };
   }
 }

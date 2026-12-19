@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { eq } from "drizzle-orm";
+import { isUniqueViolation } from "../common/db-errors.js";
 import { DB, type Database } from "../database/database.module.js";
 import { users, type User } from "../database/schema/index.js";
 import type { SigninInput, SignupInput } from "./auth.schemas.js";
@@ -33,15 +34,6 @@ export function toPublicUser(user: User): PublicUser {
     displayName: user.displayName,
     createdAt: user.createdAt.toISOString(),
   };
-}
-
-/** Postgres error for a unique constraint, as wrapped by Drizzle. */
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  const pg = ((error as Error | undefined)?.cause ?? error) as {
-    code?: string;
-    constraint?: string;
-  };
-  return pg?.code === "23505" && pg.constraint === constraint;
 }
 
 @Injectable()
