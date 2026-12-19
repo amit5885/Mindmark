@@ -1,6 +1,5 @@
 import { signupSchema } from "@mindmark/shared";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { errorMessage, fieldErrors } from "../api/errors";
 import { useSignup } from "../auth/useAuth";
 import { Button } from "../components/ui/Button";
@@ -12,18 +11,14 @@ export function Signup() {
   const [values, setValues] = useState({ email: "", displayName: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const signup = useSignup();
-  const navigate = useNavigate();
 
   function submit() {
     // Same rules as the API (shared package), so problems show up at once.
     const result = validate(signupSchema, values);
     if (!result.ok) return setErrors(result.errors);
     setErrors({});
-    signup.mutate(result.data, {
-      // Signing up also signs in.
-      onSuccess: () => navigate("/dashboard", { replace: true }),
-      onError: (error) => setErrors(fieldErrors(error)),
-    });
+    // Signing up also signs in; the page's guard then moves on.
+    signup.mutate(result.data, { onError: (error) => setErrors(fieldErrors(error)) });
   }
 
   const set = (field: keyof typeof values) => (value: string) =>

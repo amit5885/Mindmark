@@ -71,16 +71,23 @@ describe("sign in", () => {
       "POST /auth/refresh": signedOut,
       "POST /auth/signin": signedIn,
     });
-    const app = renderApp("/dashboard");
+    const app = renderApp("/dashboard?tag=ai");
     await screen.findByRole("heading", { name: "Sign in" });
     await fillSignin("  Alice@Example.com ", "alice-password");
 
     await screen.findByText("Alice");
-    expect(app.location()).toBe("/dashboard");
+    expect(app.location()).toBe("/dashboard?tag=ai");
     expect(fake.callsTo("POST /auth/signin")[0]!.body).toEqual({
       email: "alice@example.com",
       password: "alice-password",
     });
+  });
+
+  it("never sends the user on to another site after signing in", async () => {
+    fakeApi({ "GET /auth/me": signedIn });
+    const app = renderApp({ pathname: "/signin", state: { from: "//evil.example/phish" } });
+    await screen.findByText("Alice");
+    expect(app.location()).toBe("/dashboard");
   });
 
   it("sends an already signed-in user to the dashboard", async () => {

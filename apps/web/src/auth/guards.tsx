@@ -17,14 +17,27 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (isLoading) return <FullPageMessage>Loading…</FullPageMessage>;
   if (error) return <FullPageMessage>{errorMessage(error)}</FullPageMessage>;
-  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />;
   return children;
 }
 
-/** Sign-in and sign-up pages: a signed-in user goes straight to the dashboard. */
+/** Where to go after signing in: the page RequireAuth sent the user from. */
+function returnPath(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  // Only paths inside this site ("//host" would be another site).
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+    ? from
+    : "/dashboard";
+}
+
+/**
+ * Sign-in and sign-up pages. Once a user is signed in (already, or by
+ * submitting the form) this sends them on, back to the page they asked for.
+ */
 export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
   const { user, isLoading } = useCurrentUser();
+  const location = useLocation();
   if (isLoading) return <FullPageMessage>Loading…</FullPageMessage>;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to={returnPath(location.state)} replace />;
   return children;
 }

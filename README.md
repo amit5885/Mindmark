@@ -43,6 +43,11 @@ Check the API with `curl localhost:3000/api/v1/health`.
   token expires it refreshes the session once and retries, so users stay
   signed in for the whole 30-day session.
 - Forms check input with the same shared rules as the API before sending.
+- The dashboard lists cards 50 at a time ("Load more"), filtered by type or
+  tag from the sidebar; the filter is kept in the address (`?type=youtube`,
+  `?tag=ai`). Adding, editing or deleting a card refreshes the list and tags.
+- YouTube cards play through youtube-nocookie.com. X's embed script loads only
+  when a tweet card is on screen.
 - `pnpm --filter @mindmark/web test` runs the component tests (no API needed:
   a fake API stands in for it).
 

@@ -75,5 +75,9 @@ export function fakeApi(routes: Record<string, Route>) {
     calls,
     /** Calls to one route, e.g. callsTo("POST /auth/refresh"). */
     callsTo: (key: string) => calls.filter((c) => `${c.method} ${c.path}` === key),
+    /** Adds or replaces a route after the fake was made. */
+    route: (key: string, route: Route) => {
+      routes[key] = route;
+    },
   };
 }

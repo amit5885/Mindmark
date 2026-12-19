@@ -1,15 +1,16 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation, type InitialEntry } from "react-router-dom";
 import { createQueryClient } from "../api/query-client";
 import { AppRoutes } from "../App";
 
 function CurrentPath() {
-  return <output data-testid="location">{useLocation().pathname}</output>;
+  const { pathname, search } = useLocation();
+  return <output data-testid="location">{pathname + search}</output>;
 }
 
 /** Renders the whole app at `path`, with a fresh cache (no state between tests). */
-export function renderApp(path: string) {
+export function renderApp(path: InitialEntry) {
   const client = createQueryClient();
   // Tests answer instantly; retrying with delays would only slow them down.
   client.setDefaultOptions({ queries: { retry: false } });

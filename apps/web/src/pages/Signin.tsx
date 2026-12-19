@@ -1,6 +1,5 @@
 import { signinSchema } from "@mindmark/shared";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
 import { errorMessage, fieldErrors } from "../api/errors";
 import { useSignin } from "../auth/useAuth";
 import { Button } from "../components/ui/Button";
@@ -12,18 +11,13 @@ export function Signin() {
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const signin = useSignin();
-  const navigate = useNavigate();
-  // Back to the page that sent the user here, if any.
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/dashboard";
 
   function submit() {
     const result = validate(signinSchema, values);
     if (!result.ok) return setErrors(result.errors);
     setErrors({});
-    signin.mutate(result.data, {
-      onSuccess: () => navigate(from, { replace: true }),
-      onError: (error) => setErrors(fieldErrors(error)),
-    });
+    // On success the page's guard moves on (see RedirectIfSignedIn).
+    signin.mutate(result.data, { onError: (error) => setErrors(fieldErrors(error)) });
   }
 
   const set = (field: keyof typeof values) => (value: string) =>
