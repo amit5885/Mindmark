@@ -88,6 +88,23 @@ Routes under `/api/v1` (all require sign-in):
 - Paging uses `nextCursor` from the previous response; it never skips or
   repeats cards, even when cards are added in between.
 
+## Sharing
+
+Each user can share their whole collection, read-only, through one link.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /share` | owner | Is sharing on, and the link's token |
+| `POST /share` | owner | Turn sharing on (asking again keeps the same link) |
+| `DELETE /share` | owner | Turn sharing off; the link stops working at once |
+| `GET /shared/:token` | anyone | Owner's display name + cards, paged and filterable like `GET /contents` |
+
+- Tokens are 32 random URL-safe characters (192 bits), so they can't be guessed.
+- Turning sharing off and on again makes a new token; the old link stays dead.
+- Visitors never see the owner's email or account id.
+- Shared pages are sent with `Cache-Control: no-store` (so turning sharing
+  off isn't undone by a cache) and `X-Robots-Tag: noindex`.
+
 ## Database
 
 Tables live in `apps/api/src/database/schema`. The database itself enforces
