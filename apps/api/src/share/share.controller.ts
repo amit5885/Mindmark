@@ -15,8 +15,10 @@ import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
 import {
   listContentsQuerySchema,
   type ListContentsQuery,
-} from "../contents/contents.schemas.js";
-import { ShareService, type SharedCollection, type ShareStatus } from "./share.service.js";
+  type SharedCollection,
+  type ShareStatus,
+} from "@mindmark/shared";
+import { ShareService } from "./share.service.js";
 
 /** The signed-in user's share link: see it, turn it on, turn it off. */
 @Controller("share")

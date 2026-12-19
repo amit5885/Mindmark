@@ -9,17 +9,9 @@ import { eq } from "drizzle-orm";
 import { isUniqueViolation } from "../common/db-errors.js";
 import { DB, type Database } from "../database/database.module.js";
 import { users, type User } from "../database/schema/index.js";
-import type { SigninInput, SignupInput } from "./auth.schemas.js";
+import type { PublicUser, SigninInput, SignupInput } from "@mindmark/shared";
 import { hashPassword, verifyAgainstDummy, verifyPassword } from "./password.js";
 import { SessionsService, type IssuedSession } from "./sessions.service.js";
-
-/** What the API ever reveals about a user. Never the password hash. */
-export interface PublicUser {
-  id: string;
-  email: string;
-  displayName: string;
-  createdAt: string;
-}
 
 export interface AuthResult {
   user: PublicUser;

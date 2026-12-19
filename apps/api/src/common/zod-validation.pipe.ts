@@ -1,10 +1,6 @@
 import { BadRequestException, type PipeTransform } from "@nestjs/common";
+import type { FieldProblem } from "@mindmark/shared";
 import type { z } from "zod";
-
-export interface FieldProblem {
-  field: string;
-  message: string;
-}
 
 /**
  * Validates (and normalizes, e.g. trims) a request body with a Zod schema.

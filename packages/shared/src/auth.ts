@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// Input rules for the auth routes. These will move to a shared package when
-// the website starts using them, so both sides validate the same way.
+// Input rules for sign-up and sign-in. Used by the API to validate requests
+// and by the website to check forms, so both sides apply the same rules.
 
 /** Trimmed and lowercased, so "  Amit@X.com " and "amit@x.com" are one account. */
 export const emailSchema = z

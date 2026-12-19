@@ -13,37 +13,18 @@ import {
   contents,
   tags,
   type Content,
-  type ContentType,
 } from "../database/schema/index.js";
-import type {
-  CreateContentInput,
-  ListContentsQuery,
-  UpdateContentInput,
-} from "./contents.schemas.js";
+import {
+  detectContentType,
+  normalizeUrl,
+  type ContentPage,
+  type ContentView,
+  type CreateContentInput,
+  type ListContentsQuery,
+  type TagView,
+  type UpdateContentInput,
+} from "@mindmark/shared";
 import { decodeCursor, encodeCursor } from "./cursor.js";
-import { detectContentType, normalizeUrl } from "./url.js";
-
-/** A card as the API returns it. */
-export interface ContentView {
-  id: string;
-  url: string;
-  type: ContentType;
-  title: string;
-  tags: string[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ContentPage {
-  items: ContentView[];
-  /** Pass as `cursor` to get the next page; null when there are no more. */
-  nextCursor: string | null;
-}
-
-export interface TagView {
-  name: string;
-  count: number;
-}
 
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 

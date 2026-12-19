@@ -6,9 +6,7 @@
  * and "https://example.com/post" are the same link.
  */
 
-import type { ContentType } from "../database/schema/index.js";
-
-export type { ContentType };
+import type { ContentType } from "./content-types.js";
 
 /** Parses an http(s) URL; null for anything else (javascript:, ftp:, junk). */
 export function parseHttpUrl(raw: string): URL | null {

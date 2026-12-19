@@ -9,7 +9,7 @@ and ask questions about what you saved.
 |---|---|
 | `apps/web` | The website: React + Vite + Tailwind |
 | `apps/api` | The new API: NestJS + Drizzle + PostgreSQL |
-| `packages/*` | Code shared between apps (coming later) |
+| `packages/shared` | Input rules (Zod) and API response types, used by both apps |
 | `backend/` | The old Express API, kept until the new API replaces it |
 
 ## Requirements
@@ -31,6 +31,18 @@ pnpm dev:web                           # website at http://localhost:5173
 ```
 
 Check the API with `curl localhost:3000/api/v1/health`.
+
+## Shared package
+
+`packages/shared` holds what the API and the website must agree on: the input
+rules (e.g. "password 8 to 128 characters", "links must be http(s)"), the
+link cleanup and type detection, and the shape of every API response. Both
+apps import it as `@mindmark/shared`, so a rule changes in one place only.
+
+It is compiled to `packages/shared/dist` (on `pnpm install`, and by every
+root `pnpm` command before it runs). If you run an app's own scripts
+directly, run `pnpm build:shared` first, or `pnpm dev:shared` to rebuild on
+every change.
 
 ## API conventions
 

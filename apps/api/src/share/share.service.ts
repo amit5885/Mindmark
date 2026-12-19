@@ -1,21 +1,10 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { eq } from "drizzle-orm";
-import { ContentsService, type ContentPage } from "../contents/contents.service.js";
-import type { ListContentsQuery } from "../contents/contents.schemas.js";
+import type { ListContentsQuery, SharedCollection, ShareStatus } from "@mindmark/shared";
+import { ContentsService } from "../contents/contents.service.js";
 import { DB, type Database } from "../database/database.module.js";
 import { shareLinks, users } from "../database/schema/index.js";
 import { isShareToken, newShareToken } from "./share-token.js";
-
-export interface ShareStatus {
-  shared: boolean;
-  token: string | null;
-  sharedSince: string | null;
-}
-
-/** What a visitor sees: the owner's display name (never the email) and cards. */
-export interface SharedCollection extends ContentPage {
-  owner: { displayName: string };
-}
 
 const NOT_FOUND = "Share link not found";
 

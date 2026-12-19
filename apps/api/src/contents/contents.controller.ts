@@ -21,13 +21,11 @@ import {
   type CreateContentInput,
   type ListContentsQuery,
   type UpdateContentInput,
-} from "./contents.schemas.js";
-import {
-  ContentsService,
   type ContentPage,
-  type ContentView,
-  type TagView,
-} from "./contents.service.js";
+  type ContentResponse,
+  type TagsResponse,
+} from "@mindmark/shared";
+import { ContentsService } from "./contents.service.js";
 
 const cardId = new IdPipe("Card not found");
 
@@ -41,7 +39,7 @@ export class ContentsController {
   async create(
     @CurrentUser() { userId }: AuthUser,
     @Body(new ZodValidationPipe(createContentSchema)) input: CreateContentInput,
-  ): Promise<{ content: ContentView }> {
+  ): Promise<ContentResponse> {
     return { content: await this.contents.create(userId, input) };
   }
 
@@ -58,7 +56,7 @@ export class ContentsController {
   async get(
     @CurrentUser() { userId }: AuthUser,
     @Param("id", cardId) id: string,
-  ): Promise<{ content: ContentView }> {
+  ): Promise<ContentResponse> {
     return { content: await this.contents.get(userId, id) };
   }
 
@@ -68,7 +66,7 @@ export class ContentsController {
     @CurrentUser() { userId }: AuthUser,
     @Param("id", cardId) id: string,
     @Body(new ZodValidationPipe(updateContentSchema)) input: UpdateContentInput,
-  ): Promise<{ content: ContentView }> {
+  ): Promise<ContentResponse> {
     return { content: await this.contents.update(userId, id, input) };
   }
 
@@ -88,7 +86,7 @@ export class TagsController {
   constructor(@Inject(ContentsService) private readonly contents: ContentsService) {}
 
   @Get()
-  async list(@CurrentUser() { userId }: AuthUser): Promise<{ tags: TagView[] }> {
+  async list(@CurrentUser() { userId }: AuthUser): Promise<TagsResponse> {
     return { tags: await this.contents.listTags(userId) };
   }
 }

@@ -8,19 +8,15 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { CONTENT_TYPES, type ContentType } from "@mindmark/shared";
 import { createdAt, id, updatedAt } from "./columns.js";
 import { users } from "./users.js";
 
-// A Postgres enum: values can be added later with a migration; removing one
-// is harder, so only add types we are sure about.
-export const contentType = pgEnum("content_type", [
-  "article",
-  "document",
-  "twitter",
-  "youtube",
-]);
+// A Postgres enum built from the shared list: values can be added later with a
+// migration; removing one is harder, so only add types we are sure about.
+export const contentType = pgEnum("content_type", CONTENT_TYPES);
 
-export type ContentType = (typeof contentType.enumValues)[number];
+export type { ContentType };
 
 /** A saved link, shown as a card. */
 export const contents = pgTable(

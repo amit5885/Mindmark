@@ -22,8 +22,9 @@ import {
   signupSchema,
   type SigninInput,
   type SignupInput,
-} from "./auth.schemas.js";
-import { AuthService, type AuthResult, type PublicUser } from "./auth.service.js";
+  type UserResponse,
+} from "@mindmark/shared";
+import { AuthService, type AuthResult } from "./auth.service.js";
 import type { AuthUser } from "./jwt.strategy.js";
 
 /**
@@ -48,7 +49,7 @@ export class AuthController {
   async signup(
     @Body(new ZodValidationPipe(signupSchema)) input: SignupInput,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ user: PublicUser }> {
+  ): Promise<UserResponse> {
     return this.respond(res, await this.auth.signup(input));
   }
 
@@ -60,7 +61,7 @@ export class AuthController {
   async signin(
     @Body(new ZodValidationPipe(signinSchema)) input: SigninInput,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ user: PublicUser }> {
+  ): Promise<UserResponse> {
     return this.respond(res, await this.auth.signin(input));
   }
 
@@ -71,7 +72,7 @@ export class AuthController {
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ user: PublicUser }> {
+  ): Promise<UserResponse> {
     return this.respond(res, await this.auth.refresh(req.cookies?.[REFRESH_COOKIE]));
   }
 
@@ -89,11 +90,11 @@ export class AuthController {
 
   /** The signed-in user. 401 if not signed in. */
   @Get("me")
-  async me(@CurrentUser() { userId }: AuthUser): Promise<{ user: PublicUser }> {
+  async me(@CurrentUser() { userId }: AuthUser): Promise<UserResponse> {
     return { user: await this.auth.me(userId) };
   }
 
-  private respond(res: Response, result: AuthResult): { user: PublicUser } {
+  private respond(res: Response, result: AuthResult): UserResponse {
     setAuthCookies(
       res,
       {

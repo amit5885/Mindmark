@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { contentType } from "../database/schema/index.js";
+import { CONTENT_TYPES } from "./content-types.js";
 import { parseHttpUrl } from "./url.js";
 
-// Input rules for cards. These will move to a shared package when the
-// website starts using them, so both sides validate the same way.
+// Input rules for cards. Used by the API to validate requests and by the
+// website to check forms, so both sides apply the same rules.
 
 const urlSchema = z
   .string()
@@ -20,8 +20,8 @@ const titleSchema = z
   .min(1, "Title is required")
   .max(300, "Title must be at most 300 characters");
 
-const typeSchema = z.enum(contentType.enumValues, {
-  error: `Type must be one of: ${contentType.enumValues.join(", ")}`,
+const typeSchema = z.enum(CONTENT_TYPES, {
+  error: `Type must be one of: ${CONTENT_TYPES.join(", ")}`,
 });
 
 /**

@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
-import { signinSchema, signupSchema } from "./auth.schemas.js";
+import { signinSchema, signupSchema } from "@mindmark/shared";
 
 const valid = { email: "amit@example.com", password: "12345678", displayName: "Amit" };
 

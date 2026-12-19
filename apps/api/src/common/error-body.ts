@@ -1,20 +1,8 @@
 import { STATUS_CODES } from "node:http";
 import { HttpException } from "@nestjs/common";
+import type { ErrorBody } from "@mindmark/shared";
 
-/**
- * The one shape every error response has, whatever went wrong:
- *
- *   { "statusCode": 404, "error": "Not Found", "message": "Cannot GET /x" }
- *
- * `details` is only present when there is more to say, e.g. one entry per
- * invalid field.
- */
-export interface ErrorBody {
-  statusCode: number;
-  error: string;
-  message: string;
-  details?: unknown;
-}
+/** Every error response has this shape (see ErrorBody in @mindmark/shared). */
 
 const INTERNAL_ERROR: ErrorBody = {
   statusCode: 500,

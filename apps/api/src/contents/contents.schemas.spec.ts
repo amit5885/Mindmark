@@ -4,7 +4,7 @@ import {
   createContentSchema,
   listContentsQuerySchema,
   updateContentSchema,
-} from "./contents.schemas.js";
+} from "@mindmark/shared";
 
 function fields(run: () => unknown): string[] {
   try {
