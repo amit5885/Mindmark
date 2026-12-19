@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { sql } from "drizzle-orm";
+import { Public } from "../auth/auth.guard.js";
 import { describeError } from "../common/describe-error.js";
 import { DB, type Database } from "../database/database.module.js";
 
@@ -20,6 +21,7 @@ export interface HealthStatus {
  * GET /api/v1/health: 200 when the API can reach the database, 503 when it
  * cannot. Used by humans, uptime monitors and deploy platforms.
  */
+@Public()
 @Controller("health")
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);

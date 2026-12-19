@@ -45,6 +45,26 @@ Check the API with `curl localhost:3000/api/v1/health`.
   committed, and applied on purpose with `pnpm db:migrate` (never
   automatically at startup).
 
+## Sign-in
+
+Routes under `/api/v1/auth`: `POST signup`, `POST signin`, `POST refresh`,
+`POST logout`, `GET me`. Every other route requires sign-in unless it is
+marked `@Public()`.
+
+- Email + password. Passwords are hashed with Argon2id; 8 to 128 characters.
+- Two httpOnly, SameSite=Strict cookies (Secure in production):
+  `mm_access` (15 minutes, sent to `/api`) and `mm_refresh` (30 days, renewed
+  on use, sent only to `/api/v1/auth`). Tokens never appear in response
+  bodies, so page scripts can't read them.
+- The website and API must be served from the same domain (in development,
+  Vite forwards `/api` to the API); SameSite=Strict is the CSRF protection.
+- Refresh tokens are stored hashed and replaced on every refresh; reusing an
+  old one ends the session.
+- Sign-in and sign-up are limited to `AUTH_RATE_LIMIT_PER_MINUTE` attempts
+  per IP address (default 10).
+- `JWT_ACCESS_SECRET` must be set (32+ characters); the API won't start
+  without it.
+
 ## Database
 
 Tables live in `apps/api/src/database/schema`. The database itself enforces
@@ -59,6 +79,7 @@ a bug.
 | `tags` | each user's own tags (unique per user, ignoring case) |
 | `content_tags` | which card has which tag |
 | `share_links` | the public share token, at most one per user |
+| `sessions` | one row per signed-in device; refresh token hashes only |
 
 Deleting a user deletes everything they own. Deleting a tag removes it from
 cards; deleting a card removes its tag links. Deletes are permanent.

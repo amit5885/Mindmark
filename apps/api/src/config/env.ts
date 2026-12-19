@@ -14,6 +14,12 @@ const envSchema = z.object({
     protocol: /^postgres(ql)?$/,
     error: "must be a postgres:// or postgresql:// URL",
   }),
+  // Signs access tokens. Anyone who knows it can log in as any user.
+  JWT_ACCESS_SECRET: z
+    .string({ error: "is required" })
+    .min(32, "must be at least 32 characters (use a long random string)"),
+  // Sign-in and sign-up attempts allowed per IP address per minute.
+  AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;

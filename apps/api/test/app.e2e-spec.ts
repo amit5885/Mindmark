@@ -1,27 +1,19 @@
 import type { INestApplication } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { AppModule } from "../src/app.module.js";
-import { configureApp } from "../src/app.setup.js";
+import { createTestApp } from "./test-app.js";
 
-// The real app, wired exactly like main.ts, against the real database.
 describe("API (e2e)", () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it("GET /api/v1/health reports the database as up", async () => {
+  it("GET /api/v1/health reports the database as up, without signing in", async () => {
     const res = await request(app.getHttpServer()).get("/api/v1/health");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: "ok", database: "up" });
@@ -44,7 +36,7 @@ describe("API (e2e)", () => {
 
   it("answers malformed JSON with the standard error body", async () => {
     const res = await request(app.getHttpServer())
-      .post("/api/v1/health")
+      .post("/api/v1/auth/signin")
       .set("Content-Type", "application/json")
       .send('{"broken": ');
     expect(res.status).toBe(400);

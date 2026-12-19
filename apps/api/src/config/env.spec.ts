@@ -1,41 +1,45 @@
 import { parseEnv } from "./env.js";
 
 const DATABASE_URL = "postgres://user:s3cret-pass@localhost:5433/mindmark";
+const JWT_ACCESS_SECRET = "x".repeat(32);
+const valid = { DATABASE_URL, JWT_ACCESS_SECRET };
 
 describe("parseEnv", () => {
   it("accepts a valid environment and applies defaults", () => {
-    expect(parseEnv({ DATABASE_URL })).toEqual({
+    expect(parseEnv(valid)).toEqual({
       NODE_ENV: "development",
       PORT: 3000,
       DATABASE_URL,
+      JWT_ACCESS_SECRET,
+      AUTH_RATE_LIMIT_PER_MINUTE: 10,
     });
   });
 
   it("turns PORT into a number", () => {
-    expect(parseEnv({ DATABASE_URL, PORT: "8080" }).PORT).toBe(8080);
+    expect(parseEnv({ ...valid, PORT: "8080" }).PORT).toBe(8080);
   });
 
   it("accepts the postgresql:// spelling", () => {
     const url = "postgresql://u:p@db:5432/x";
-    expect(parseEnv({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+    expect(parseEnv({ ...valid, DATABASE_URL: url }).DATABASE_URL).toBe(url);
   });
 
   it("rejects a missing DATABASE_URL", () => {
-    expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
+    expect(() => parseEnv({ JWT_ACCESS_SECRET })).toThrow(/DATABASE_URL/);
   });
 
   it("rejects a non-postgres DATABASE_URL", () => {
     expect(() =>
-      parseEnv({ DATABASE_URL: "mongodb://localhost:27017/x" }),
+      parseEnv({ ...valid, DATABASE_URL: "mongodb://localhost:27017/x" }),
     ).toThrow(/DATABASE_URL: must be a postgres/);
   });
 
   it.each(["0", "70000", "abc", "3.5", ""])("rejects PORT=%j", (PORT) => {
-    expect(() => parseEnv({ DATABASE_URL, PORT })).toThrow(/PORT/);
+    expect(() => parseEnv({ ...valid, PORT })).toThrow(/PORT/);
   });
 
   it("rejects an unknown NODE_ENV", () => {
-    expect(() => parseEnv({ DATABASE_URL, NODE_ENV: "staging" })).toThrow(
+    expect(() => parseEnv({ ...valid, NODE_ENV: "staging" })).toThrow(
       /NODE_ENV/,
     );
   });
@@ -46,10 +50,21 @@ describe("parseEnv", () => {
     );
   });
 
+  it("requires a JWT secret of at least 32 characters", () => {
+    expect(() => parseEnv({ DATABASE_URL })).toThrow(/JWT_ACCESS_SECRET: is required/);
+    expect(() => parseEnv({ DATABASE_URL, JWT_ACCESS_SECRET: "short" })).toThrow(
+      /JWT_ACCESS_SECRET: must be at least 32 characters/,
+    );
+  });
+
   it("never puts values (which may hold passwords) in the error", () => {
     let message = "";
     try {
-      parseEnv({ DATABASE_URL: "mysql://root:s3cret-pass@db/x", PORT: "abc" });
+      parseEnv({
+        DATABASE_URL: "mysql://root:s3cret-pass@db/x",
+        PORT: "abc",
+        JWT_ACCESS_SECRET: "s3cret-pass",
+      });
     } catch (error) {
       message = (error as Error).message;
     }

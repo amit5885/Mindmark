@@ -1,4 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
+import cookieParser from "cookie-parser";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter.js";
 
 export const API_PREFIX = "api/v1";
@@ -9,6 +10,7 @@ export const API_PREFIX = "api/v1";
  */
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix(API_PREFIX);
+  app.use(cookieParser());
   app.useGlobalFilters(new AllExceptionsFilter());
   app.enableShutdownHooks();
 }
