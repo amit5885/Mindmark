@@ -8,8 +8,7 @@ import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 
 export default tseslint.config([
-  // backend/ is the old Express API; it is removed in a later step.
-  globalIgnores(["**/dist", "**/node_modules", "backend"]),
+  globalIgnores(["**/dist", "**/node_modules"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, tseslint.configs.recommended],

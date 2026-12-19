@@ -8,9 +8,8 @@ and ask questions about what you saved.
 | Path | What it is |
 |---|---|
 | `apps/web` | The website: React + Vite + Tailwind |
-| `apps/api` | The new API: NestJS + Drizzle + PostgreSQL |
+| `apps/api` | The API: NestJS + Drizzle + PostgreSQL |
 | `packages/shared` | Input rules (Zod) and API response types, used by both apps |
-| `backend/` | The old Express API, kept until the new API replaces it |
 
 ## Requirements
 
