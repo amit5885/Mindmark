@@ -1,9 +1,11 @@
 import type { FormEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/icons/Logo";
+import { ThemeMenu } from "../theme/ThemeMenu";
 
 interface AuthLayoutProps {
   title: string;
+  subtitle: string;
   onSubmit: () => void;
   /** A problem with the whole form (e.g. wrong password), shown above the button. */
   formError?: string;
@@ -12,42 +14,41 @@ interface AuthLayoutProps {
 }
 
 /** Shared frame of the sign-in and sign-up pages. */
-export function AuthLayout({ title, onSubmit, formError, children, footer }: AuthLayoutProps) {
+export function AuthLayout({ title, subtitle, onSubmit, formError, children, footer }: AuthLayoutProps) {
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onSubmit();
   }
 
   return (
-    <main className="min-h-screen w-screen bg-gray-200 flex justify-center items-center">
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="bg-white rounded p-8 w-full max-w-sm"
-        aria-labelledby="auth-title"
-      >
-        <div className="flex items-center gap-2 text-2xl font-semibold mb-6 justify-center">
-          <span className="text-purple-600">
-            <Logo />
-          </span>
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex items-center justify-between px-5 py-4">
+        <Link to="/" className="flex items-center gap-2 font-semibold">
+          <Logo className="size-6 text-accent" />
           Mindmark
-        </div>
-        <h1 id="auth-title" className="text-lg text-center mb-4">
-          {title}
-        </h1>
-        {children}
-        {formError && (
-          <p role="alert" className="text-sm text-red-600 m-2">
-            {formError}
+        </Link>
+        <ThemeMenu />
+      </header>
+      <main className="flex grow items-start justify-center px-5 pt-[8vh] pb-16">
+        <form onSubmit={handleSubmit} noValidate aria-labelledby="auth-title" className="w-full max-w-sm">
+          <h1 id="auth-title" className="text-2xl font-semibold tracking-tight">
+            {title}
+          </h1>
+          <p className="mt-1 mb-8 text-sm text-muted">{subtitle}</p>
+          <div className="flex flex-col gap-4">{children}</div>
+          {formError && (
+            <p role="alert" className="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+              {formError}
+            </p>
+          )}
+          <p className="mt-8 text-center text-sm text-muted">
+            {footer.text}{" "}
+            <Link to={footer.to} className="font-medium text-accent hover:underline">
+              {footer.linkText}
+            </Link>
           </p>
-        )}
-        <p className="text-sm text-center text-gray-600 mt-4">
-          {footer.text}{" "}
-          <Link to={footer.to} className="text-purple-600 underline">
-            {footer.linkText}
-          </Link>
-        </p>
-      </form>
-    </main>
+        </form>
+      </main>
+    </div>
   );
 }

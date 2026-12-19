@@ -5,8 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/brain.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mindmark</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the light/dark choice before the page draws (no white flash).
+      // Same rules as src/theme/theme.ts.
+      try {
+        var choice = localStorage.getItem("mindmark-theme");
+        var dark =
+          choice === "dark" ||
+          (choice !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-gray-200">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

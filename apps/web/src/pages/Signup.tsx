@@ -27,6 +27,7 @@ export function Signup() {
   return (
     <AuthLayout
       title="Create your account"
+      subtitle="Save tweets, videos and articles in one calm place."
       onSubmit={submit}
       formError={signup.isError && !Object.keys(errors).length ? errorMessage(signup.error) : undefined}
       footer={{ text: "Already have an account?", linkText: "Sign in", to: "/signin" }}
@@ -49,7 +50,8 @@ export function Signup() {
         error={errors.displayName}
       />
       <Input
-        label="Password (at least 8 characters)"
+        label="Password"
+        hint="At least 8 characters"
         type="password"
         name="password"
         autoComplete="new-password"
@@ -57,15 +59,9 @@ export function Signup() {
         onChange={set("password")}
         error={errors.password}
       />
-      <div className="m-2">
-        <Button
-          type="submit"
-          variant="primary"
-          text={signup.isPending ? "Creating account…" : "Sign up"}
-          fullWidth
-          loading={signup.isPending}
-        />
-      </div>
+      <Button type="submit" variant="primary" fullWidth loading={signup.isPending} className="mt-2">
+        Sign up
+      </Button>
     </AuthLayout>
   );
 }

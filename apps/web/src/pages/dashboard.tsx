@@ -1,10 +1,9 @@
 import type { ContentView } from "@mindmark/shared";
+import { LogOut, Plus, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../api/errors";
 import { useCurrentUser, useLogout } from "../auth/useAuth";
-import { PlusIcon } from "../components/icons/PlusIcon";
-import { ShareIcon } from "../components/icons/ShareIcon";
 import { Button } from "../components/ui/Button";
 import { CardGrid } from "../components/ui/CardGrid";
 import { Sidebar } from "../components/ui/Sidebar";
@@ -12,6 +11,7 @@ import { ContentFormModal } from "../contents/ContentFormModal";
 import { filterFromSearch, TYPE_LABELS } from "../contents/content-types";
 import { useContentList, useDeleteContent, type ContentFilter } from "../contents/useContents";
 import { ShareModal } from "../share/ShareModal";
+import { ThemeMenu } from "../theme/ThemeMenu";
 
 /** null = closed, "new" = adding, a card = editing it. */
 type FormState = null | "new" | ContentView;
@@ -30,31 +30,37 @@ export default function Dashboard() {
   }
 
   return (
-    <div>
+    <div className="min-h-dvh">
       <Sidebar filter={filter} />
-      <main className="p-4 ml-72 min-h-screen bg-gray-100">
-        <header className="flex justify-between items-center gap-2 mb-4">
-          <p className="text-gray-700">
-            Signed in as <span className="font-semibold">{user?.displayName}</span>
+      <div className="ml-64">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-line bg-bg/80 px-6 backdrop-blur">
+          <p className="truncate text-sm text-muted">
+            Signed in as <span className="font-medium text-fg">{user?.displayName}</span>
           </p>
-          <div className="flex gap-2">
-            <Button variant="primary" text="Add card" startIcon={<PlusIcon />} onClick={() => setForm("new")} />
-            <Button variant="secondary" text="Share" startIcon={<ShareIcon />} onClick={() => setSharing(true)} />
-            <Button
-              variant="secondary"
-              text={logout.isPending ? "Logging out…" : "Log out"}
-              loading={logout.isPending}
-              onClick={handleLogout}
-            />
+          <div className="flex items-center gap-1">
+            <ThemeMenu />
+            <Button variant="ghost" size="sm" icon={<LogOut className="size-4" />} loading={logout.isPending} onClick={handleLogout}>
+              Log out
+            </Button>
           </div>
         </header>
-        <h1 className="text-xl mb-4">{filterTitle(filter)}</h1>
-        <CardList filter={filter} onEdit={setForm} />
-        {sharing && <ShareModal onClose={() => setSharing(false)} />}
-        {form && (
-          <ContentFormModal editing={form === "new" ? undefined : form} onClose={() => setForm(null)} />
-        )}
-      </main>
+        <main className="mx-auto max-w-6xl px-6 py-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{filterTitle(filter)}</h1>
+            <div className="flex gap-2">
+              <Button icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>
+                Share
+              </Button>
+              <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setForm("new")}>
+                Add card
+              </Button>
+            </div>
+          </div>
+          <CardList filter={filter} onEdit={setForm} />
+        </main>
+      </div>
+      {sharing && <ShareModal onClose={() => setSharing(false)} />}
+      {form && <ContentFormModal editing={form === "new" ? undefined : form} onClose={() => setForm(null)} />}
     </div>
   );
 }

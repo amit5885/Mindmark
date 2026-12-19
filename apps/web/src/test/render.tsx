@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, useLocation, type InitialEntry } from "react-router-dom";
 import { createQueryClient } from "../api/query-client";
 import { AppRoutes } from "../App";
+import { ThemeProvider } from "../theme/ThemeProvider";
 
 function CurrentPath() {
   const { pathname, search } = useLocation();
@@ -15,12 +16,14 @@ export function renderApp(path: InitialEntry) {
   // Tests answer instantly; retrying with delays would only slow them down.
   client.setDefaultOptions({ queries: { retry: false } });
   const result = render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-        <CurrentPath />
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+          <CurrentPath />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
   return {
     ...result,

@@ -1,17 +1,12 @@
 import { CONTENT_TYPES } from "@mindmark/shared";
+import { Hash, LayoutGrid } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { filterHref, TYPE_LABELS } from "../../contents/content-types";
-import type { ContentFilter } from "../../contents/useContents";
-import { useTags } from "../../contents/useContents";
+import { TYPE_ICONS } from "../../contents/type-icons";
+import { useTags, type ContentFilter } from "../../contents/useContents";
+import { cx } from "../../lib/cx";
 import { Logo } from "../icons/Logo";
-import { TwitterIcon } from "../icons/TwitterIcon";
-import { YoutubeIcon } from "../icons/YoutubeIcon";
-
-const TYPE_ICONS: Partial<Record<string, ReactNode>> = {
-  twitter: <TwitterIcon />,
-  youtube: <YoutubeIcon />,
-};
 
 function FilterLink({
   to,
@@ -30,9 +25,10 @@ function FilterLink({
       to={to}
       aria-current={active ? "page" : undefined}
       aria-label={label}
-      className={`flex items-center gap-4 rounded pl-4 pr-2 py-1 hover:bg-gray-200 transition-all duration-200 ${
-        active ? "bg-purple-200 text-purple-600" : ""
-      }`}
+      className={cx(
+        "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors",
+        active ? "bg-accent-soft font-medium text-accent-soft-fg" : "text-muted hover:bg-surface-hover hover:text-fg",
+      )}
     >
       {children}
     </Link>
@@ -49,30 +45,29 @@ export function Sidebar({ filter }: { filter: ContentFilter }) {
   return (
     <nav
       aria-label="Filters"
-      className="h-screen bg-white border-r-2 border-gray-200 w-72 fixed left-0 top-0 pl-6 pr-4 overflow-y-auto"
+      className="fixed inset-y-0 left-0 flex w-64 flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5"
     >
-      <div className="flex text-2xl font-semibold pt-8 items-center gap-2">
-        <div className="text-purple-600">
-          <Logo />
-        </div>
+      <Link to="/dashboard" className="mb-6 flex items-center gap-2 px-2.5 font-semibold">
+        <Logo className="size-6 text-accent" />
         Mindmark
-      </div>
-      <div className="flex flex-col gap-1 pt-8">
+      </Link>
+      <div className="flex flex-col gap-0.5">
         <FilterLink to={filterHref({})} active={none}>
+          <LayoutGrid className="size-4" aria-hidden="true" />
           All cards
         </FilterLink>
         {CONTENT_TYPES.map((type) => (
           <FilterLink key={type} to={filterHref({ type })} active={filter.type === type}>
-            {TYPE_ICONS[type] ?? <span className="w-[25px]" />}
+            {TYPE_ICONS[type]("size-4")}
             {TYPE_LABELS[type].many}
           </FilterLink>
         ))}
       </div>
-      <h2 className="text-sm text-gray-500 pt-6 pb-1 pl-4">Tags</h2>
-      <div className="flex flex-col gap-1 pb-8">
-        {tags.isPending && <p className="pl-4 text-sm text-gray-500">Loading…</p>}
-        {tags.isError && <p className="pl-4 text-sm text-red-600">Couldn't load tags.</p>}
-        {used?.length === 0 && <p className="pl-4 text-sm text-gray-500">No tags yet.</p>}
+      <h2 className="mt-6 mb-1 px-2.5 text-xs font-medium text-muted">Tags</h2>
+      <div className="flex flex-col gap-0.5">
+        {tags.isPending && <p className="px-2.5 text-sm text-muted">Loading…</p>}
+        {tags.isError && <p className="px-2.5 text-sm text-danger">Couldn't load tags.</p>}
+        {used?.length === 0 && <p className="px-2.5 text-sm text-muted">No tags yet.</p>}
         {used?.map((tag) => (
           <FilterLink
             key={tag.name}
@@ -80,8 +75,9 @@ export function Sidebar({ filter }: { filter: ContentFilter }) {
             active={filter.tag === tag.name}
             label={`#${tag.name} (${tag.count})`}
           >
-            <span className="truncate">#{tag.name}</span>
-            <span className="ml-auto text-xs text-gray-500">{tag.count}</span>
+            <Hash className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{tag.name}</span>
+            <span className="ml-auto text-xs tabular-nums">{tag.count}</span>
           </FilterLink>
         ))}
       </div>

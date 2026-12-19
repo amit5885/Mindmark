@@ -77,6 +77,26 @@ test("stays signed in when the 15-minute access token runs out", async ({ page, 
   expect((await context.cookies()).map((c) => c.name)).toContain("mm_access");
 });
 
+test("the theme follows the system, and a chosen one survives a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/signin");
+  const html = page.locator("html");
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  // The system turns light; the user picks dark anyway.
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await page.getByRole("button", { name: "Theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  // Applied by index.html before the app even starts (no white flash):
+  // with the app's code blocked, only that early script can set it.
+  await page.route("**/src/main.tsx", (route) => route.abort());
+  await page.reload();
+  await expect(html).toHaveClass(/\bdark\b/);
+});
+
 test("a wrong password is refused", async ({ page }) => {
   const user = newUser();
   await signUp(page, user);

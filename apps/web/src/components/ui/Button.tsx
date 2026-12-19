@@ -1,66 +1,62 @@
-import type { ReactElement } from "react";
+import type { ReactNode } from "react";
+import { cx } from "../../lib/cx";
+import { Spinner } from "./Spinner";
 
-type variant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 interface ButtonProps {
-  variant: variant;
-  size?: "sm" | "md" | "lg";
-  text: string;
-  startIcon?: ReactElement;
-  endIcon?: ReactElement;
-  fullWidth?: boolean;
+  children: ReactNode;
+  variant?: ButtonVariant;
+  size?: "sm" | "md";
+  /** Shown before the text (replaced by a spinner while loading). */
+  icon?: ReactNode;
+  /** Busy: shows a spinner and ignores clicks. */
   loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
   onClick?: () => void;
   /** "submit" inside a form; defaults to "button" so it never submits by accident. */
   type?: "button" | "submit";
+  className?: string;
 }
 
-const variantStyle = {
-  primary: "bg-purple-600  text-white",
-  secondary: "bg-purple-200  text-purple-600",
+const VARIANTS: Record<ButtonVariant, string> = {
+  primary: "bg-accent text-accent-fg hover:bg-accent-hover",
+  secondary: "bg-surface text-fg border border-line hover:bg-surface-hover",
+  ghost: "text-fg hover:bg-surface-hover",
+  danger: "bg-surface text-danger border border-line hover:bg-danger-soft",
 };
 
-const sizeStyles = {
-  lg: "px-8 py-4 text-xl rounded-xl",
-  md: "px-4 py-2 text-md rounded-md",
-  sm: "px-2 py-1 text-sm rounded-sm",
+const SIZES = {
+  sm: "h-8 px-3 text-sm gap-1.5",
+  md: "h-10 px-4 text-sm gap-2",
 };
 
-const defaultStyles =
-  "px-0 py-2 gap-2 text-md rounded-md font-light flex justify-center items-center cursor-pointer";
+export const buttonBase =
+  "inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
 
-export const Button = ({
-  variant,
-  size,
-  text,
-  startIcon,
-  endIcon,
-  fullWidth,
-  loading,
+export function Button({
+  children,
+  variant = "secondary",
+  size = "md",
+  icon,
+  loading = false,
+  disabled = false,
+  fullWidth = false,
   onClick,
   type = "button",
-}: ButtonProps) => {
+  className,
+}: ButtonProps) {
   return (
     <button
-      className={
-        sizeStyles[size || "md"] +
-        " " +
-        variantStyle[variant] +
-        " " +
-        defaultStyles +
-        " " +
-        `${fullWidth ? "w-full flex justify-center items-center" : ""}` +
-        " " +
-        `${loading ? "opacity-50" : ""}`
-      }
       type={type}
-      disabled={loading}
-      aria-busy={loading || undefined}
       onClick={onClick}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={cx(buttonBase, VARIANTS[variant], SIZES[size], fullWidth && "w-full", className)}
     >
-      {startIcon}
-      {text}
-      {endIcon}
+      {loading ? <Spinner /> : icon}
+      {children}
     </button>
   );
-};
+}

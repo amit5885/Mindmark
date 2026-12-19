@@ -7,11 +7,11 @@ import {
   type ContentType,
   type ContentView,
 } from "@mindmark/shared";
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { errorMessage, fieldErrors } from "../api/errors";
 import { Button } from "../components/ui/Button";
-import { Input } from "../components/ui/Input";
-import { Modal } from "../components/ui/Modal";
+import { Dialog } from "../components/ui/Dialog";
+import { Input, Select } from "../components/ui/Input";
 import { validate } from "../lib/validate";
 import { parseTags, TYPE_LABELS } from "./content-types";
 import { useCreateContent, useUpdateContent } from "./useContents";
@@ -33,7 +33,6 @@ export function ContentFormModal({ editing, onClose }: ContentFormModalProps) {
   const create = useCreateContent();
   const update = useUpdateContent();
   const mutation = editing ? update : create;
-  const typeId = useId();
 
   const detected = parseHttpUrl(url.trim()) ? detectContentType(url.trim()) : null;
 
@@ -60,15 +59,23 @@ export function ContentFormModal({ editing, onClose }: ContentFormModalProps) {
   const tagError = Object.entries(errors).find(([field]) => field.startsWith("tags"))?.[1];
   const formError = mutation.isError && !Object.keys(errors).length ? errorMessage(mutation.error) : undefined;
 
+  const typeOptions = [
+    ...(editing ? [] : [{ value: "" as const, label: `Detect from link${detected ? ` (${TYPE_LABELS[detected].one})` : ""}` }]),
+    ...CONTENT_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t].one })),
+  ];
+
   return (
-    <Modal title={editing ? "Edit card" : "Add a card"} onClose={onClose}>
-      <form onSubmit={submit} noValidate>
+    <Dialog
+      title={editing ? "Edit card" : "Add a card"}
+      description={editing ? undefined : "Save a tweet, video, article or document."}
+      onClose={onClose}
+    >
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {editing ? (
-          <p className="m-2 text-sm text-gray-600 break-all">
-            Link: {editing.url}
-            <br />
-            <span className="text-xs">To change the link, delete this card and add it again.</span>
-          </p>
+          <div className="rounded-lg bg-surface-muted px-3 py-2 text-sm">
+            <p className="break-all text-muted">{editing.url}</p>
+            <p className="mt-1 text-xs text-muted">To change the link, delete this card and add it again.</p>
+          </div>
         ) : (
           <Input
             label="Link"
@@ -78,34 +85,14 @@ export function ContentFormModal({ editing, onClose }: ContentFormModalProps) {
             value={url}
             onChange={setUrl}
             error={errors.url}
+            autoFocus
           />
         )}
         <Input label="Title" name="title" value={title} onChange={setTitle} error={errors.title} />
-        <div className="m-2">
-          <label htmlFor={typeId} className="block text-sm text-gray-700 mb-1">
-            Type
-          </label>
-          <select
-            id={typeId}
-            value={type}
-            onChange={(e) => setType(e.target.value as ContentType | "")}
-            className="w-full px-4 py-2 border border-gray-300 rounded"
-          >
-            {!editing && (
-              <option value="">
-                Detect from link{detected ? ` (${TYPE_LABELS[detected].one})` : ""}
-              </option>
-            )}
-            {CONTENT_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {TYPE_LABELS[t].one}
-              </option>
-            ))}
-          </select>
-          {errors.type && <p className="text-sm text-red-600 mt-1">{errors.type}</p>}
-        </div>
+        <Select label="Type" value={type} onChange={setType} options={typeOptions} error={errors.type} />
         <Input
-          label="Tags (separated by commas)"
+          label="Tags"
+          hint="Separated by commas"
           name="tags"
           placeholder="ai, reading"
           value={tags}
@@ -113,20 +100,17 @@ export function ContentFormModal({ editing, onClose }: ContentFormModalProps) {
           error={tagError}
         />
         {formError && (
-          <p role="alert" className="text-sm text-red-600 m-2">
+          <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
             {formError}
           </p>
         )}
-        <div className="flex justify-end gap-2 m-2">
-          <Button variant="secondary" text="Cancel" onClick={onClose} />
-          <Button
-            type="submit"
-            variant="primary"
-            text={mutation.isPending ? "Saving…" : editing ? "Save" : "Add card"}
-            loading={mutation.isPending}
-          />
+        <div className="mt-2 flex justify-end gap-2">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary" loading={mutation.isPending}>
+            {editing ? "Save" : "Add card"}
+          </Button>
         </div>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

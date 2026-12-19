@@ -41,6 +41,15 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - `src/api/client.ts` is the only place that calls the API. When the access
   token expires it refreshes the session once and retries, so users stay
   signed in for the whole 30-day session.
+- Design: calm and minimal, light and dark. Colors are named tokens in
+  `src/index.css` (`bg-surface`, `text-muted`, `bg-accent`, ...); components
+  use only those, so each looks right in both themes. The theme follows the
+  system unless the user picks one (kept in localStorage); a small script in
+  `index.html` applies it before the page draws.
+- Building blocks are in `src/components/ui`: our own Tailwind components,
+  with Radix underneath the dialog and menu (focus, keyboard, screen
+  readers). Icons come from lucide-react; X and YouTube logos are in
+  `src/components/icons`.
 - Forms check input with the same shared rules as the API before sending.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,

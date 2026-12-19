@@ -26,6 +26,7 @@ export function Signin() {
   return (
     <AuthLayout
       title="Sign in"
+      subtitle="Welcome back to your saved links."
       onSubmit={submit}
       formError={signin.isError && !Object.keys(errors).length ? errorMessage(signin.error) : undefined}
       footer={{ text: "No account yet?", linkText: "Sign up", to: "/signup" }}
@@ -48,15 +49,9 @@ export function Signin() {
         onChange={set("password")}
         error={errors.password}
       />
-      <div className="m-2">
-        <Button
-          type="submit"
-          variant="primary"
-          text={signin.isPending ? "Signing in…" : "Sign in"}
-          fullWidth
-          loading={signin.isPending}
-        />
-      </div>
+      <Button type="submit" variant="primary" fullWidth loading={signin.isPending} className="mt-2">
+        Sign in
+      </Button>
     </AuthLayout>
   );
 }

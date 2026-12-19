@@ -5,7 +5,7 @@ import { useCurrentUser } from "./useAuth";
 
 function FullPageMessage({ children }: { children: ReactNode }) {
   return (
-    <div className="h-screen w-screen flex justify-center items-center text-gray-600" role="status">
+    <div className="flex h-dvh items-center justify-center gap-2 text-sm text-muted" role="status">
       {children}
     </div>
   );

@@ -217,6 +217,18 @@ describe("adding a card", () => {
     expect((await within(dialog).findByRole("alert")).textContent).toBe("You already saved this link");
   });
 
+  it("moves focus into the dialog, and back to the button when it closes", async () => {
+    cardApi([]);
+    renderApp("/dashboard");
+    const opener = await screen.findByRole("button", { name: "Add card" });
+    await user().click(opener);
+    const dialog = screen.getByRole("dialog", { name: "Add a card" });
+    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByLabelText("Link")));
+    expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
+    await user().keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
   it("closes with Escape without saving", async () => {
     const { fake } = cardApi([]);
     renderApp("/dashboard");
