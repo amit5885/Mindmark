@@ -46,6 +46,12 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,
   `?tag=ai`). Adding, editing or deleting a card refreshes the list and tags.
+- **Share** on the dashboard turns the read-only link on or off and copies it.
+  Visitors open `/share/<token>` without signing in. The page tells search
+  engines not to index it and never sends its address (which holds the
+  secret token) to other sites. When hosting it, also send these headers
+  with the website's HTML: `Referrer-Policy: strict-origin-when-cross-origin`
+  and `X-Robots-Tag: noindex`.
 - YouTube cards play through youtube-nocookie.com. X's embed script loads only
   when a tweet card is on screen.
 - `pnpm --filter @mindmark/web test` runs the component tests (no API needed:

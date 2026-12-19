@@ -51,9 +51,11 @@ export class SharedController {
 
   @Get(":token")
   // Never kept by browsers or proxies, so turning sharing off takes effect
-  // at once; and kept out of search engines.
+  // at once; kept out of search engines; and the secret token in the address
+  // is never passed on to other sites.
   @Header("Cache-Control", "no-store")
   @Header("X-Robots-Tag", "noindex, nofollow")
+  @Header("Referrer-Policy", "no-referrer")
   view(
     @Param("token") token: string,
     @Query(new ZodValidationPipe(listContentsQuerySchema)) query: ListContentsQuery,

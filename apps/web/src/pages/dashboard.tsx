@@ -4,12 +4,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../api/errors";
 import { useCurrentUser, useLogout } from "../auth/useAuth";
 import { PlusIcon } from "../components/icons/PlusIcon";
+import { ShareIcon } from "../components/icons/ShareIcon";
 import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
+import { CardGrid } from "../components/ui/CardGrid";
 import { Sidebar } from "../components/ui/Sidebar";
 import { ContentFormModal } from "../contents/ContentFormModal";
 import { filterFromSearch, TYPE_LABELS } from "../contents/content-types";
 import { useContentList, useDeleteContent, type ContentFilter } from "../contents/useContents";
+import { ShareModal } from "../share/ShareModal";
 
 /** null = closed, "new" = adding, a card = editing it. */
 type FormState = null | "new" | ContentView;
@@ -21,6 +23,7 @@ export default function Dashboard() {
   const [searchParams] = useSearchParams();
   const filter = filterFromSearch(searchParams);
   const [form, setForm] = useState<FormState>(null);
+  const [sharing, setSharing] = useState(false);
 
   function handleLogout() {
     logout.mutate(undefined, { onSettled: () => navigate("/signin", { replace: true }) });
@@ -36,6 +39,7 @@ export default function Dashboard() {
           </p>
           <div className="flex gap-2">
             <Button variant="primary" text="Add card" startIcon={<PlusIcon />} onClick={() => setForm("new")} />
+            <Button variant="secondary" text="Share" startIcon={<ShareIcon />} onClick={() => setSharing(true)} />
             <Button
               variant="secondary"
               text={logout.isPending ? "Logging out…" : "Log out"}
@@ -46,6 +50,7 @@ export default function Dashboard() {
         </header>
         <h1 className="text-xl mb-4">{filterTitle(filter)}</h1>
         <CardList filter={filter} onEdit={setForm} />
+        {sharing && <ShareModal onClose={() => setSharing(false)} />}
         {form && (
           <ContentFormModal editing={form === "new" ? undefined : form} onClose={() => setForm(null)} />
         )}
@@ -71,43 +76,13 @@ function CardList({ filter, onEdit }: { filter: ContentFilter; onEdit: (card: Co
     });
   }
 
-  if (list.isPending) return <p role="status">Loading cards…</p>;
-  if (list.isError) {
-    return (
-      <div role="alert" className="flex items-center gap-2">
-        <p>{errorMessage(list.error)}</p>
-        <Button variant="secondary" size="sm" text="Try again" onClick={() => void list.refetch()} />
-      </div>
-    );
-  }
-
-  const cards = list.data.pages.flatMap((page) => page.items);
-  if (cards.length === 0) {
-    const filtered = filter.type || filter.tag;
-    return (
-      <p className="text-gray-500">
-        {filtered ? "No cards match this filter." : "No cards yet. Add your first link with “Add card”."}
-      </p>
-    );
-  }
-
+  const filtered = filter.type || filter.tag;
   return (
-    <>
-      <div className="flex flex-wrap gap-4">
-        {cards.map((card) => (
-          <Card key={card.id} content={card} onEdit={() => onEdit(card)} onDelete={() => handleDelete(card)} />
-        ))}
-      </div>
-      {list.hasNextPage && (
-        <div className="flex justify-center mt-6">
-          <Button
-            variant="secondary"
-            text={list.isFetchingNextPage ? "Loading…" : "Load more"}
-            loading={list.isFetchingNextPage}
-            onClick={() => void list.fetchNextPage()}
-          />
-        </div>
-      )}
-    </>
+    <CardGrid
+      list={list}
+      empty={filtered ? "No cards match this filter." : "No cards yet. Add your first link with “Add card”."}
+      onEdit={onEdit}
+      onDelete={handleDelete}
+    />
   );
 }

@@ -153,11 +153,12 @@ describe("share (e2e)", () => {
       expect(rest.body.items.map((c: { title: string }) => c.title)).toEqual(["alice 0"]);
     });
 
-    it("is told not to cache or index the page", async () => {
+    it("is told not to cache, index or pass on the page address", async () => {
       const token = await enable(alice);
       const res = await visitor().get(`${SHARED}/${token}`).expect(200);
       expect(res.headers["cache-control"]).toBe("no-store");
       expect(res.headers["x-robots-tag"]).toBe("noindex, nofollow");
+      expect(res.headers["referrer-policy"]).toBe("no-referrer");
     });
 
     it("can't change anything through the share link", async () => {
