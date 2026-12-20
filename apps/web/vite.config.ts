@@ -10,6 +10,14 @@ const API_TARGET = process.env.API_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // One file of ~530 KB (~172 KB gzipped), measured 2026-12-20: React ~215,
+    // zod ~84, router + TanStack Query ~73, Radix + icons ~60, our code ~36.
+    // Splitting per page saved almost nothing (every page needs React, zod
+    // and Radix) and made the dashboard wait for a second download. Warn
+    // again if it grows noticeably.
+    chunkSizeWarningLimit: 600,
+  },
   server: {
     proxy: {
       "/api": { target: API_TARGET, changeOrigin: false },
@@ -21,5 +29,7 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
     restoreMocks: true,
+    // Tests see CSS as empty, except index.css: the contrast test reads its colors.
+    css: { include: [/index\.css/] },
   },
 });

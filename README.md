@@ -53,6 +53,11 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - Phones: below 1024 px wide the sidebar becomes a menu that slides in from
   the left (the button at the top left), and dialogs open as sheets along the
   bottom. A browser test checks this at phone size.
+- Accessibility: colors meet WCAG AA contrast in both themes (text 4.5:1,
+  field borders and the focus ring 3:1); `src/theme/contrast.test.ts` fails
+  if a token change breaks that. Everything works with the keyboard alone,
+  shows a focus ring, and the dashboard starts with a "Skip to cards" link;
+  a browser test checks all three.
 - Forms check input with the same shared rules as the API before sending.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,

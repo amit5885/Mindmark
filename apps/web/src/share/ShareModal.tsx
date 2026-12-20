@@ -74,7 +74,7 @@ export function ShareModal({ onClose }: { onClose: () => void }) {
                   aria-label="Share link"
                   value={shareUrl(status.data.token)}
                   onFocus={(e) => e.target.select()}
-                  className={cx(fieldClass, "border-line-strong bg-surface-muted")}
+                  className={cx(fieldClass, "border-field-line bg-surface-muted")}
                 />
                 <Button
                   variant="primary"

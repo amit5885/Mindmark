@@ -38,6 +38,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-dvh">
+      <SkipLink />
       <Sidebar filter={filter} />
       <div className="lg:ml-64">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur sm:px-6">
@@ -55,7 +56,7 @@ export default function Dashboard() {
             </Button>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 sm:py-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{filterTitle(filter)}</h1>
             <div className="flex gap-2">
@@ -73,6 +74,27 @@ export default function Dashboard() {
       {sharing && <ShareModal onClose={() => setSharing(false)} />}
       {form && <ContentFormModal editing={form === "new" ? undefined : form} onClose={() => setForm(null)} />}
     </div>
+  );
+}
+
+/**
+ * The first thing Tab reaches: jumps past the sidebar (one link per tag) to
+ * the cards. Hidden until focused. Moves focus itself instead of following
+ * "#main", so the address keeps only the filter.
+ */
+function SkipLink() {
+  return (
+    <a
+      href="#main"
+      onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main")?.focus();
+      }}
+      // not-sr-only resets padding, so the padding is set on focus too.
+      className="sr-only rounded-lg border border-line bg-surface text-sm font-medium shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2"
+    >
+      Skip to cards
+    </a>
   );
 }
 

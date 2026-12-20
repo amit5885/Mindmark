@@ -5,6 +5,10 @@
  * border-line, bg-accent, ...), never raw colors, so light and dark mode are
  * one set of classes: the values below switch with the "dark" class on
  * <html> (set by src/theme). Calm and minimal: neutral grays, one accent.
+ *
+ * Contrast (WCAG AA, checked by src/theme/contrast.test.ts): text at least
+ * 4.5:1 on every background it sits on; form field borders and the focus
+ * ring at least 3:1. "line" and "line-strong" are only decoration.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -16,14 +20,15 @@
   --surface-hover: #ececee;
   --line: #e4e4e7;
   --line-strong: #d4d4d8;
+  --field-line: #8a8a93;
   --fg: #18181b;
-  --muted: #71717a;
+  --muted: #67676f;
   --accent: #5b5bd6;
   --accent-hover: #4c4cc4;
   --accent-fg: #ffffff;
   --accent-soft: #eeeefc;
   --accent-soft-fg: #4343b0;
-  --danger: #dc2626;
+  --danger: #c42020;
   --danger-soft: #fef2f2;
   --overlay: rgb(9 9 11 / 0.4);
   color-scheme: light;
@@ -36,6 +41,7 @@
   --surface-hover: #27272a;
   --line: #2a2a2f;
   --line-strong: #3a3a40;
+  --field-line: #717179;
   --fg: #f4f4f5;
   --muted: #a1a1aa;
   --accent: #8b8bf0;
@@ -56,6 +62,7 @@
   --color-surface-hover: var(--surface-hover);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-field-line: var(--field-line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);

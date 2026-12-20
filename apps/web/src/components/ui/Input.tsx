@@ -32,7 +32,7 @@ export function Input({ label, hint, error, onChange, ref, ...input }: InputProp
         onChange={onChange && ((e) => onChange(e.target.value))}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={cx(fieldClass, error ? "border-danger" : "border-line-strong")}
+        className={cx(fieldClass, error ? "border-danger" : "border-field-line")}
       />
     </FieldFrame>
   );
@@ -58,7 +58,7 @@ export function Select<T extends string>({ label, hint, value, onChange, options
         onChange={(e) => onChange(e.target.value as T)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={cx(fieldClass, "cursor-pointer", error ? "border-danger" : "border-line-strong")}
+        className={cx(fieldClass, "cursor-pointer", error ? "border-danger" : "border-field-line")}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

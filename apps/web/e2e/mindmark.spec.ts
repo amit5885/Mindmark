@@ -138,6 +138,73 @@ test("share a read-only link, then turn it off", async ({ page, browser }) => {
   await visitorContext.close();
 });
 
+test("works with the keyboard alone, and focus is always visible", async ({ page }) => {
+  await signUp(page, newUser());
+  await addCard(page, { url: "https://example.com/k", title: "Keyboard card", tags: "one, two, three" });
+  await page.reload();
+  await expect(page.getByRole("article", { name: "Keyboard card" })).toBeVisible();
+
+  // First Tab: a link past the sidebar, shown while focused.
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to cards" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  // Add a card without the mouse; focus comes back to the button.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Share" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const add = page.getByRole("button", { name: "Add card" });
+  await expect(add).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog").getByLabel("Link", { exact: true })).toBeFocused();
+  await page.keyboard.type("https://example.com/typed");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("Typed card");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article", { name: "Typed card" })).toBeVisible();
+  await expect(add).toBeFocused();
+
+  // The theme menu: open, move down to "Dark", pick it.
+  await page.getByRole("button", { name: "Theme" }).focus();
+  await page.keyboard.press("Enter");
+  // Check each step, as a person sees it (keys sent within a millisecond can
+  // outrun the menu).
+  await expect(page.getByRole("menuitemradio", { name: "System" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitemradio", { name: "Dark" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+
+  // Tab through the whole page from the top (now in dark mode): everything
+  // that takes focus shows a ring.
+  await page.reload();
+  await expect(page.getByRole("article", { name: "Typed card" })).toBeVisible();
+  const noRing: string[] = [];
+  const seen: string[] = [];
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    // A string, as the browser-test setup has no DOM types.
+    const focused = (await page.evaluate(`(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const style = getComputedStyle(el);
+      const ring = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+      return { name: el.tagName + " " + (el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30)), ring };
+    })()`)) as { name: string; ring: boolean } | null;
+    if (!focused) break;
+    seen.push(focused.name);
+    if (!focused.ring) noRing.push(focused.name);
+  }
+  expect(seen).toEqual(expect.arrayContaining(["A Skip to cards", "A #three (1)", "BUTTON Log out", "BUTTON Delete"]));
+  expect(noRing).toEqual([]);
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
