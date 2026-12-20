@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../api/errors";
 import { useCurrentUser, useLogout } from "../auth/useAuth";
+import { Brand } from "../components/ui/Brand";
 import { Button } from "../components/ui/Button";
 import { CardGrid } from "../components/ui/CardGrid";
-import { Sidebar } from "../components/ui/Sidebar";
+import { NavDrawer, Sidebar } from "../components/ui/Sidebar";
 import { ContentFormModal } from "../contents/ContentFormModal";
 import { filterFromSearch, TYPE_LABELS } from "../contents/content-types";
 import { useContentList, useDeleteContent, type ContentFilter } from "../contents/useContents";
@@ -25,6 +26,12 @@ export default function Dashboard() {
   const [form, setForm] = useState<FormState>(null);
   const [sharing, setSharing] = useState(false);
 
+  const signedInAs = (
+    <span className="text-sm text-muted">
+      Signed in as <span className="font-medium text-fg">{user?.displayName}</span>
+    </span>
+  );
+
   function handleLogout() {
     logout.mutate(undefined, { onSettled: () => navigate("/signin", { replace: true }) });
   }
@@ -32,21 +39,25 @@ export default function Dashboard() {
   return (
     <div className="min-h-dvh">
       <Sidebar filter={filter} />
-      <div className="ml-64">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-line bg-bg/80 px-6 backdrop-blur">
-          <p className="truncate text-sm text-muted">
-            Signed in as <span className="font-medium text-fg">{user?.displayName}</span>
-          </p>
-          <div className="flex items-center gap-1">
+      <div className="lg:ml-64">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <NavDrawer filter={filter} footer={signedInAs} />
+            <Brand to="/dashboard" className="lg:hidden" />
+            {/* Phones show it in the menu instead. */}
+            <p className="hidden truncate lg:block">{signedInAs}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
             <ThemeMenu />
             <Button variant="ghost" size="sm" icon={<LogOut className="size-4" />} loading={logout.isPending} onClick={handleLogout}>
-              Log out
+              {/* Icon only on phones; the name stays for screen readers. */}
+              <span className="sr-only sm:not-sr-only">Log out</span>
             </Button>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-6 py-8">
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{filterTitle(filter)}</h1>
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{filterTitle(filter)}</h1>
             <div className="flex gap-2">
               <Button icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>
                 Share

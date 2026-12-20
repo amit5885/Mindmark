@@ -50,6 +50,9 @@ Check the API with `curl localhost:3000/api/v1/health`.
   with Radix underneath the dialog and menu (focus, keyboard, screen
   readers). Icons come from lucide-react; X and YouTube logos are in
   `src/components/icons`.
+- Phones: below 1024 px wide the sidebar becomes a menu that slides in from
+  the left (the button at the top left), and dialogs open as sheets along the
+  bottom. A browser test checks this at phone size.
 - Forms check input with the same shared rules as the API before sending.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,

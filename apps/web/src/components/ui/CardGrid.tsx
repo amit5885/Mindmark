@@ -15,7 +15,7 @@ interface CardGridProps {
   onDelete?: (card: ContentView) => void;
 }
 
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] items-start gap-4";
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] items-start gap-4";
 
 /** Cards with loading, failure, empty and "Load more" states. */
 export function CardGrid({ list, empty, onEdit, onDelete }: CardGridProps) {

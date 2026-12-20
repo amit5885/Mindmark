@@ -146,6 +146,32 @@ describe("filters", () => {
     expect(screen.queryByRole("link", { name: /#gone/ })).toBeNull();
   });
 
+  it("opens the filters in a menu (for phones); picking one closes it", async () => {
+    cardApi([card("A", { tags: ["ai"] }), card("B")]);
+    const app = renderApp("/dashboard");
+    await screen.findByRole("article", { name: "A" });
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    await user().click(menuButton);
+
+    const menu = screen.getByRole("dialog", { name: "Menu" });
+    expect(within(menu).getByText("Alice")).toBeTruthy();
+    await user().click(within(menu).getByRole("link", { name: "#ai (1)" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(app.location()).toBe("/dashboard?tag=ai");
+    await waitFor(() => expect(cardTitles()).toEqual(["A"]));
+    expect(document.activeElement).toBe(menuButton);
+  });
+
+  it("closes the menu with Escape", async () => {
+    cardApi([card("A")]);
+    renderApp("/dashboard");
+    await user().click(await screen.findByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("dialog", { name: "Menu" })).toBeTruthy();
+    await user().keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
   it("opens with the filter from the address and says when nothing matches", async () => {
     const { fake } = cardApi([card("A")]);
     renderApp("/dashboard?tag=nothing");

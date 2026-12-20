@@ -137,3 +137,40 @@ test("share a read-only link, then turn it off", async ({ page, browser }) => {
   await expect(visitor.getByRole("alert")).toContainText("turned off");
   await visitorContext.close();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  /** True when the page is wider than the screen (it would scroll sideways). */
+  const overflows = (page: import("@playwright/test").Page) =>
+    page.locator("html").evaluate((html) => html.scrollWidth > html.clientWidth);
+
+  test("filters live in a slide-out menu, dialogs sit at the bottom, nothing scrolls sideways", async ({ page }) => {
+    await page.goto("/signup");
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    expect(await overflows(page)).toBe(false);
+
+    await signUp(page, newUser());
+    await addCard(page, { url: "https://example.com/a-rather-long-address/that-goes-on", title: "Phone card", tags: "mobile" });
+    await addCard(page, { url: "https://example.com/other", title: "Other card" });
+    expect(await overflows(page)).toBe(false);
+
+    // The fixed sidebar is hidden; the menu button opens the same filters.
+    await expect(page.getByRole("link", { name: "#mobile (1)" })).toBeHidden();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await menu.getByRole("link", { name: "#mobile (1)" }).click();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/\/dashboard\?tag=mobile$/);
+    await expect.poll(() => cardTitles(page)).toEqual(["Phone card"]);
+
+    // "Log out" is an icon here, but still named.
+    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+
+    // The add dialog is a sheet along the bottom, full width.
+    await page.getByRole("button", { name: "Add card" }).click();
+    const box = (await page.getByRole("dialog", { name: "Add a card" }).boundingBox())!;
+    expect(Math.round(box.y + box.height)).toBe(844);
+    expect(Math.round(box.width)).toBe(390);
+  });
+});

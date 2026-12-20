@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Logo } from "../components/icons/Logo";
+import { Brand } from "../components/ui/Brand";
 import { ThemeMenu } from "../theme/ThemeMenu";
 
 interface AuthLayoutProps {
@@ -23,10 +23,7 @@ export function AuthLayout({ title, subtitle, onSubmit, formError, children, foo
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 py-4">
-        <Link to="/" className="flex items-center gap-2 font-semibold">
-          <Logo className="size-6 text-accent" />
-          Mindmark
-        </Link>
+        <Brand />
         <ThemeMenu />
       </header>
       <main className="flex grow items-start justify-center px-5 pt-[8vh] pb-16">

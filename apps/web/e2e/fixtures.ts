@@ -34,7 +34,7 @@ export async function signUp(page: Page, user: TestUser) {
   await page.getByLabel("Display name").fill(user.displayName);
   await page.getByLabel(/^Password/).fill(user.password);
   await page.getByRole("button", { name: "Sign up" }).click();
-  await expect(page.getByText(`Signed in as ${user.displayName}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
 }
 
 export async function signIn(page: Page, user: TestUser) {
