@@ -62,6 +62,11 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,
   `?tag=ai`). Adding, editing or deleting a card refreshes the list and tags.
+- **Ask AI** (`/chat`, in the sidebar) asks questions about your cards. The
+  conversation lives only in the page (nothing saved; leaving starts over).
+  Answers show as plain text; only http(s) links become clickable. Enter
+  sends, Shift+Enter makes a new line. If the AI can't answer, the reason is
+  shown with "Try again". Browser tests never call a real AI.
 - **Share** on the dashboard turns the read-only link on or off and copies it.
   Visitors open `/share/<token>` without signing in. The page tells search
   engines not to index it and never sends its address (which holds the

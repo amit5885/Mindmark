@@ -29,7 +29,11 @@ const envSchema = z.object({
   // Gemini's key, from Google AI Studio. Claude's credentials aren't listed:
   // the Anthropic SDK finds ANTHROPIC_API_KEY or an `ant auth login` profile
   // itself. Without credentials the app runs and chat answers 503.
-  GEMINI_API_KEY: z.string().min(1).optional(),
+  // Empty counts as unset, so tests can switch off a key from .env.
+  GEMINI_API_KEY: z
+    .string()
+    .optional()
+    .transform((key) => key || undefined),
   // Questions each user may ask per minute. Every question costs money.
   CHAT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
 });

@@ -5,7 +5,8 @@ import { ApiError } from "./client";
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     // The API's own messages are written for people, except for crashes.
-    if (error.status >= 500) return "Something went wrong on our side. Please try again.";
+    // A 503 is deliberate ("the AI isn't set up", ...), so its reason shows.
+    if (error.status >= 500 && error.status !== 503) return "Something went wrong on our side. Please try again.";
     return error.body.message;
   }
   return "Something went wrong. Please try again.";

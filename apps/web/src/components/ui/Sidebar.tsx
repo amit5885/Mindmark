@@ -1,6 +1,6 @@
 import { CONTENT_TYPES } from "@mindmark/shared";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { Hash, LayoutGrid, Menu, X } from "lucide-react";
+import { Hash, LayoutGrid, Menu, Sparkles, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { filterHref, TYPE_LABELS } from "../../contents/content-types";
@@ -44,27 +44,33 @@ function FilterLink({
 }
 
 interface FiltersProps {
-  filter: ContentFilter;
+  /** The card list's filter, or null on the chat page. */
+  filter: ContentFilter | null;
   /** Called when a link is picked (the drawer closes then). */
   onNavigate?: () => void;
 }
 
-/** Choose what the card list shows: all cards, one type, or one tag. */
+/** "Ask AI", then what the card list shows: all cards, one type, or one tag. */
 function Filters({ filter, onNavigate }: FiltersProps) {
   const tags = useTags();
   // Tags no card uses any more stay in the database (count 0); hide them.
   const used = tags.data?.filter((tag) => tag.count > 0);
-  const none = !filter.type && !filter.tag;
+  const none = filter !== null && !filter.type && !filter.tag;
 
   return (
-    <nav aria-label="Filters" className="flex flex-col">
+    <nav aria-label="Main" className="flex flex-col">
+      <FilterLink to="/chat" active={filter === null} onNavigate={onNavigate}>
+        <Sparkles className="size-4" aria-hidden="true" />
+        Ask AI
+      </FilterLink>
+      <h2 className="mt-6 mb-1 px-2.5 text-xs font-medium text-muted">Cards</h2>
       <div className="flex flex-col gap-0.5">
         <FilterLink to={filterHref({})} active={none} onNavigate={onNavigate}>
           <LayoutGrid className="size-4" aria-hidden="true" />
           All cards
         </FilterLink>
         {CONTENT_TYPES.map((type) => (
-          <FilterLink key={type} to={filterHref({ type })} active={filter.type === type} onNavigate={onNavigate}>
+          <FilterLink key={type} to={filterHref({ type })} active={filter?.type === type} onNavigate={onNavigate}>
             {TYPE_ICONS[type]("size-4")}
             {TYPE_LABELS[type].many}
           </FilterLink>
@@ -79,7 +85,7 @@ function Filters({ filter, onNavigate }: FiltersProps) {
           <FilterLink
             key={tag.name}
             to={filterHref({ tag: tag.name })}
-            active={filter.tag === tag.name}
+            active={filter?.tag === tag.name}
             label={`#${tag.name} (${tag.count})`}
             onNavigate={onNavigate}
           >
@@ -94,7 +100,7 @@ function Filters({ filter, onNavigate }: FiltersProps) {
 }
 
 /** The filters as a fixed column on the left; on narrow screens it isn't shown (see NavDrawer). */
-export function Sidebar({ filter }: { filter: ContentFilter }) {
+export function Sidebar({ filter }: { filter: ContentFilter | null }) {
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:flex">
       <div className="mb-6 px-2.5">
@@ -111,7 +117,7 @@ export function Sidebar({ filter }: { filter: ContentFilter }) {
  * focus to the button. Picking a filter closes it, and so does widening the
  * window until the fixed sidebar is back.
  */
-export function NavDrawer({ filter, footer }: { filter: ContentFilter; footer?: ReactNode }) {
+export function NavDrawer({ filter, footer }: { filter: ContentFilter | null; footer?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {

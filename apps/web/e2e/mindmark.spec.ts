@@ -205,6 +205,33 @@ test("works with the keyboard alone, and focus is always visible", async ({ page
   expect(noRing).toEqual([]);
 });
 
+test("ask AI: the real API says it isn't set up; an answer shows with working links", async ({ page }) => {
+  await signUp(page, newUser());
+  await page.getByRole("link", { name: "Ask AI" }).click();
+  await expect(page).toHaveURL(/\/chat$/);
+
+  // The test API has no AI key, so this is the real "not set up" answer.
+  const question = page.getByRole("textbox", { name: "Your question" });
+  await question.fill("What did I save about Rust?");
+  await question.press("Enter");
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("AI chat isn't set up on this server yet");
+
+  // With an AI answering (stubbed here: tests never call a real one).
+  let sent: unknown;
+  await page.route("**/api/v1/chat", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { reply: "Try Rust ownership: https://example.com/rust.", finish: "complete" } });
+  });
+  await alert.getByRole("button", { name: "Try again" }).click();
+  const log = page.getByRole("log", { name: "Conversation" });
+  const link = log.getByRole("link", { name: "https://example.com/rust" });
+  await expect(link).toHaveAttribute("href", "https://example.com/rust");
+  await expect(link).toHaveAttribute("target", "_blank");
+  expect(sent).toEqual({ messages: [{ role: "user", content: "What did I save about Rust?" }] });
+  await expect(question).toBeFocused();
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -239,5 +266,19 @@ test.describe("on a phone", () => {
     const box = (await page.getByRole("dialog", { name: "Add a card" }).boundingBox())!;
     expect(Math.round(box.y + box.height)).toBe(844);
     expect(Math.round(box.width)).toBe(390);
+  });
+
+  test("the chat fits the screen and is reached from the menu", async ({ page }) => {
+    await signUp(page, newUser());
+    await page.route("**/api/v1/chat", (route) =>
+      route.fulfill({ json: { reply: "A long answer. ".repeat(40) + "https://example.com/" + "a".repeat(80), finish: "complete" } }),
+    );
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Ask AI" }).click();
+    await expect(page).toHaveURL(/\/chat$/);
+    await page.getByRole("button", { name: "Group my cards by topic." }).click();
+    await expect(page.getByRole("log", { name: "Conversation" }).getByRole("link")).toBeVisible();
+    expect(await overflows(page)).toBe(false);
+    await expect(page.getByRole("textbox", { name: "Your question" })).toBeInViewport();
   });
 });

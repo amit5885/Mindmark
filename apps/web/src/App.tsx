@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { RedirectIfSignedIn, RequireAuth } from "./auth/guards";
+import Chat from "./pages/Chat";
 import Dashboard from "./pages/dashboard";
 import { Signin } from "./pages/Signin";
 import { SharedPage } from "./pages/SharedPage";
@@ -15,6 +16,14 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <Dashboard />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/chat"
+        element={
+          <RequireAuth>
+            <Chat />
           </RequireAuth>
         }
       />

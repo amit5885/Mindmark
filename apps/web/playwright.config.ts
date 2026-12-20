@@ -46,6 +46,10 @@ export default defineConfig({
         DATABASE_URL,
         JWT_ACCESS_SECRET: randomBytes(48).toString("base64url"),
         AUTH_RATE_LIMIT_PER_MINUTE: "1000",
+        // Never a real AI, even with keys in apps/api/.env (these win over
+        // the file): chat answers 503 "not set up", which the tests check.
+        AI_PROVIDER: "gemini",
+        GEMINI_API_KEY: "",
       },
     },
     {

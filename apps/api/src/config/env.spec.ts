@@ -17,6 +17,11 @@ describe("parseEnv", () => {
     });
   });
 
+  it("treats an empty GEMINI_API_KEY as no key", () => {
+    expect(parseEnv({ ...valid, GEMINI_API_KEY: "" }).GEMINI_API_KEY).toBeUndefined();
+    expect(parseEnv({ ...valid, GEMINI_API_KEY: "abc" }).GEMINI_API_KEY).toBe("abc");
+  });
+
   it("turns PORT into a number", () => {
     expect(parseEnv({ ...valid, PORT: "8080" }).PORT).toBe(8080);
   });

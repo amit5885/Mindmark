@@ -17,6 +17,13 @@ describe("error messages", () => {
     );
   });
 
+  it("shows the reason of a deliberate 503, but not of other server errors", () => {
+    expect(errorMessage(apiError(503, "AI chat isn't set up on this server yet"))).toBe(
+      "AI chat isn't set up on this server yet",
+    );
+    expect(errorMessage(apiError(502, "upstream details"))).toBe("Something went wrong on our side. Please try again.");
+  });
+
   it("has a fallback for non-API errors", () => {
     expect(errorMessage(new Error("boom"))).toBe("Something went wrong. Please try again.");
   });
