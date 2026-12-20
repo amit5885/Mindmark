@@ -12,6 +12,8 @@ describe("parseEnv", () => {
       DATABASE_URL,
       JWT_ACCESS_SECRET,
       AUTH_RATE_LIMIT_PER_MINUTE: 10,
+      AI_PROVIDER: "gemini",
+      CHAT_RATE_LIMIT_PER_MINUTE: 10,
     });
   });
 

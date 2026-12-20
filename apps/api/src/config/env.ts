@@ -20,6 +20,18 @@ const envSchema = z.object({
     .min(32, "must be at least 32 characters (use a long random string)"),
   // Sign-in and sign-up attempts allowed per IP address per minute.
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  // "Ask AI about your cards": which AI answers. "gemini" uses Google's free
+  // tier (fine for development; Google may use what it's sent to improve its
+  // products). "anthropic" uses Claude (paid, nothing used for training).
+  AI_PROVIDER: z.enum(["gemini", "anthropic"]).default("gemini"),
+  // Optional; each provider has its own default (see chat.module.ts).
+  AI_MODEL: z.string().min(1).optional(),
+  // Gemini's key, from Google AI Studio. Claude's credentials aren't listed:
+  // the Anthropic SDK finds ANTHROPIC_API_KEY or an `ant auth login` profile
+  // itself. Without credentials the app runs and chat answers 503.
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  // Questions each user may ask per minute. Every question costs money.
+  CHAT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;

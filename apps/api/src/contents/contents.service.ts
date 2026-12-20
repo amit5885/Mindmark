@@ -162,6 +162,23 @@ export class ContentsService {
     if (deleted.length === 0) throw new NotFoundException(NOT_FOUND);
   }
 
+  /**
+   * The user's newest `limit` cards (with tags) and how many they have in
+   * all, for the AI chat.
+   */
+  async newest(userId: string, limit: number): Promise<{ cards: ContentView[]; total: number }> {
+    const [rows, [counted]] = await Promise.all([
+      this.db
+        .select()
+        .from(contents)
+        .where(eq(contents.userId, userId))
+        .orderBy(desc(contents.createdAt), desc(contents.id))
+        .limit(limit),
+      this.db.select({ total: count() }).from(contents).where(eq(contents.userId, userId)),
+    ]);
+    return { cards: await this.withTags(rows), total: counted!.total };
+  }
+
   /** The user's tags with how many cards each has, by name. */
   async listTags(userId: string): Promise<TagView[]> {
     return this.db

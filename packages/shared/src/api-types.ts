@@ -92,3 +92,12 @@ export interface ShareStatus {
 export interface SharedCollection extends ContentPage {
   owner: { displayName: string };
 }
+
+/**
+ * The AI's answer. `finish` says how it ended: "complete"; "cut_off" when it
+ * hit the length limit; "declined" when the model wouldn't answer.
+ */
+export interface ChatResponse {
+  reply: string;
+  finish: "complete" | "cut_off" | "declined";
+}

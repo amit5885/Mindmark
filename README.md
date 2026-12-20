@@ -158,6 +158,33 @@ Each user can share their whole collection, read-only, through one link.
 - Shared pages are sent with `Cache-Control: no-store` (so turning sharing
   off isn't undone by a cache) and `X-Robots-Tag: noindex`.
 
+## Ask AI about your cards
+
+`POST /chat` (signed in) with `{ "messages": [{ "role": "user", "content": "..." }] }`
+answers `{ "reply": "...", "finish": "complete" | "cut_off" | "declined" }`.
+
+- Chats aren't saved: the browser sends the whole conversation each time
+  (questions and answers take turns, ending with a question; at most 40
+  messages of 4,000 characters).
+- With each question the API sends the AI the user's newest 2,000 cards
+  (title, link, type, tags, date saved) and nobody else's. The AI hasn't read
+  the pages behind the links.
+- Which AI: `AI_PROVIDER` (see `apps/api/.env.example`).
+  - `gemini` (default, for development): Google's free tier, model
+    `gemini-3.5-flash-lite`, key `GEMINI_API_KEY` from Google AI Studio.
+    Free limits are set by Google and change; on the free tier Google may use
+    what it's sent to improve its products, so don't use it for real users.
+  - `anthropic`: Claude, model `claude-haiku-5-5` (about $0.002 a question
+    with 500 cards; the cards are cached between questions). Credentials:
+    `ant auth login` on your own machine, `ANTHROPIC_API_KEY` on a server.
+  - `AI_MODEL` picks another model of the chosen provider.
+  - Both are behind one small interface (`src/chat/chat-model.ts`); adding
+    another AI is one new file.
+- Each user may ask `CHAT_RATE_LIMIT_PER_MINUTE` (10) questions a minute;
+  more get 429. Without credentials everything else works and chat answers
+  503 "not set up"; other AI failures are 503 too, with a plain reason.
+- Tests use a fake model (`test/chat.e2e-spec.ts`), so they cost nothing.
+
 ## Database
 
 Tables live in `apps/api/src/database/schema`. The database itself enforces
