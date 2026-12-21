@@ -27,7 +27,7 @@ export function Signup() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Save tweets, videos and articles in one calm place."
+      subtitle="A quiet place for the links you mean to come back to."
       onSubmit={submit}
       formError={signup.isError && !Object.keys(errors).length ? errorMessage(signup.error) : undefined}
       footer={{ text: "Already have an account?", linkText: "Sign in", to: "/signin" }}

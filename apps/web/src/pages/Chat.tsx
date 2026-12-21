@@ -91,7 +91,7 @@ export default function Chat() {
       <div className="mx-auto flex max-w-3xl flex-col">
         <div className="mb-6 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">Ask AI</h1>
+            <h1 className="font-serif text-3xl font-medium tracking-[-0.01em]">Ask AI</h1>
             <p className="mt-1 text-sm text-muted">
               Questions about your saved cards. The AI sees their titles, links and tags, not the pages themselves.
               Chats aren't saved.

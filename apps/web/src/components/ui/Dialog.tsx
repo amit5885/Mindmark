@@ -40,7 +40,7 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
-              <RadixDialog.Title className="text-base font-semibold">{title}</RadixDialog.Title>
+              <RadixDialog.Title className="font-serif text-xl font-medium">{title}</RadixDialog.Title>
               {description && (
                 <RadixDialog.Description className="mt-1 text-sm text-muted">{description}</RadixDialog.Description>
               )}

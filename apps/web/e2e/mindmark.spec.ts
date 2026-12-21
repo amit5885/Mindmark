@@ -232,6 +232,19 @@ test("ask AI: the real API says it isn't set up; an answer shows with working li
   await expect(question).toBeFocused();
 });
 
+test("the front page leads a visitor to sign-up, and a signed-in user past it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Keep what you meant to come back to.");
+  // The serif is served by this site, not a font service (other sites are blocked here).
+  await expect.poll(() => page.evaluate("document.fonts.check('500 16px \"Newsreader Variable\"')")).toBe(true);
+  await page.getByRole("link", { name: "Start your Mindmark" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+
+  await signUp(page, newUser());
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -266,6 +279,18 @@ test.describe("on a phone", () => {
     const box = (await page.getByRole("dialog", { name: "Add a card" }).boundingBox())!;
     expect(Math.round(box.y + box.height)).toBe(844);
     expect(Math.round(box.width)).toBe(390);
+  });
+
+  test("the front page and sign-in fit the screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Start your Mindmark" })).toBeVisible();
+    // The header keeps only "Sign in"; the page's own button does sign-up.
+    await expect(page.getByRole("navigation", { name: "Account" }).getByRole("link", { name: "Create account" })).toBeHidden();
+    expect(await overflows(page)).toBe(false);
+    await page.goto("/signin");
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByText("you chose to keep.")).toBeHidden();
+    expect(await overflows(page)).toBe(false);
   });
 
   test("the chat fits the screen and is reached from the menu", async ({ page }) => {

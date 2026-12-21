@@ -31,10 +31,13 @@ const PAIRS: [string, string, number][] = [
   ]),
   ["accent", "bg", 4.5],
   ["accent", "surface", 4.5],
+  ["accent", "surface-muted", 4.5],
   ["accent", "accent-soft", 4.5],
   ["accent-fg", "accent", 4.5],
   ["accent-fg", "accent-hover", 4.5],
   ["accent-soft-fg", "accent-soft", 4.5],
+  // Marked words (.marked) and selected text keep the ink color.
+  ["fg", "highlight", 4.5],
   ["danger", "bg", 4.5],
   ["danger", "surface", 4.5],
   ["danger", "danger-soft", 4.5],

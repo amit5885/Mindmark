@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { RedirectIfSignedIn, RequireAuth } from "./auth/guards";
 import Chat from "./pages/Chat";
 import Dashboard from "./pages/dashboard";
+import { Landing } from "./pages/Landing";
 import { Signin } from "./pages/Signin";
 import { SharedPage } from "./pages/SharedPage";
 import { Signup } from "./pages/Signup";
@@ -10,7 +11,8 @@ import { Signup } from "./pages/Signup";
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Public front page; signed-in visitors go on to their cards. */}
+      <Route path="/" element={<Landing />} />
       <Route
         path="/dashboard"
         element={
@@ -45,7 +47,7 @@ export function AppRoutes() {
       />
       {/* Public: no sign-in needed. */}
       <Route path="/share/:token" element={<SharedPage />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

@@ -26,7 +26,7 @@ export function Signin() {
   return (
     <AuthLayout
       title="Sign in"
-      subtitle="Welcome back to your saved links."
+      subtitle="Welcome back. Your cards are where you left them."
       onSubmit={submit}
       formError={signin.isError && !Object.keys(errors).length ? errorMessage(signin.error) : undefined}
       footer={{ text: "No account yet?", linkText: "Sign up", to: "/signup" }}

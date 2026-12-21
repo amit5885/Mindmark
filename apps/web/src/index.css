@@ -4,53 +4,62 @@
  * Design tokens. Components use only these names (bg-surface, text-muted,
  * border-line, bg-accent, ...), never raw colors, so light and dark mode are
  * one set of classes: the values below switch with the "dark" class on
- * <html> (set by src/theme). Calm and minimal: neutral grays, one accent.
+ * <html> (set by src/theme).
+ *
+ * Mindmark's character is paper and ink: a notebook you keep on purpose.
+ * Warm paper, ink-dark text, one deep teal ink for actions, and a marker
+ * yellow ("highlight") for the few words worth marking. Dark mode is warm
+ * charcoal, not black.
  *
  * Contrast (WCAG AA, checked by src/theme/contrast.test.ts): text at least
  * 4.5:1 on every background it sits on; form field borders and the focus
- * ring at least 3:1. "line" and "line-strong" are only decoration.
+ * ring at least 3:1. "line", "line-strong" and "rule" are only decoration.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --surface-hover: #ececee;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --field-line: #8a8a93;
-  --fg: #18181b;
-  --muted: #67676f;
-  --accent: #5b5bd6;
-  --accent-hover: #4c4cc4;
-  --accent-fg: #ffffff;
-  --accent-soft: #eeeefc;
-  --accent-soft-fg: #4343b0;
-  --danger: #c42020;
-  --danger-soft: #fef2f2;
-  --overlay: rgb(9 9 11 / 0.4);
+  --bg: #f6f3ec;
+  --surface: #fdfbf7;
+  --surface-muted: #efebe2;
+  --surface-hover: #e7e2d6;
+  --line: #e2dccf;
+  --line-strong: #d2cab9;
+  --field-line: #8a8274;
+  --rule: #e6e0d3;
+  --fg: #1f1d1a;
+  --muted: #665f55;
+  --accent: #1d5c57;
+  --accent-hover: #164a46;
+  --accent-fg: #fdfbf7;
+  --accent-soft: #e0ebe7;
+  --accent-soft-fg: #174d49;
+  --highlight: #f1dd8f;
+  --danger: #b0281f;
+  --danger-soft: #f8e8e3;
+  --overlay: rgb(31 29 26 / 0.4);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0f0f11;
-  --surface: #18181b;
-  --surface-muted: #1f1f23;
-  --surface-hover: #27272a;
-  --line: #2a2a2f;
-  --line-strong: #3a3a40;
-  --field-line: #717179;
-  --fg: #f4f4f5;
-  --muted: #a1a1aa;
-  --accent: #8b8bf0;
-  --accent-hover: #a0a0f5;
-  --accent-fg: #0f0f11;
-  --accent-soft: #23233d;
-  --accent-soft-fg: #c4c4fa;
-  --danger: #f87171;
-  --danger-soft: #2a1515;
+  --bg: #1a1917;
+  --surface: #22201d;
+  --surface-muted: #2a2824;
+  --surface-hover: #33302b;
+  --line: #34312b;
+  --line-strong: #45413a;
+  --field-line: #7f786d;
+  --rule: #2a2825;
+  --fg: #ece7dd;
+  --muted: #a8a194;
+  --accent: #74bcb2;
+  --accent-hover: #8ccbc2;
+  --accent-fg: #141f1d;
+  --accent-soft: #1e302d;
+  --accent-soft-fg: #acdcd4;
+  --highlight: #4d4220;
+  --danger: #f08b7f;
+  --danger-soft: #36201c;
   --overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
@@ -63,6 +72,7 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-field-line: var(--field-line);
+  --color-rule: var(--rule);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -70,6 +80,7 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-highlight: var(--highlight);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-overlay: var(--overlay);
@@ -79,7 +90,10 @@
   /* The system's own font: nothing to download, looks native everywhere. */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
-  --radius-card: 0.75rem;
+  /* Headings and card titles: an editorial serif, self-hosted (main.tsx
+     imports it; no request to a font service). Georgia until it loads. */
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --radius-card: 0.625rem;
 }
 
 @layer base {
@@ -94,7 +108,28 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
   ::selection {
-    @apply bg-accent-soft text-accent-soft-fg;
+    @apply bg-highlight text-fg;
+  }
+}
+
+@layer components {
+  /* A word marked like with a highlighter: the stroke sits low behind the
+     text, not as a full box. Text color is unchanged (fg on highlight passes). */
+  .marked {
+    background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-inline: 0.08em;
+  }
+  /* Ruled notebook paper: faint lines every 2rem. */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(2rem - 1px),
+      var(--rule) calc(2rem - 1px),
+      var(--rule) 2rem
+    );
   }
 }
 

@@ -41,7 +41,7 @@ export function Card({ content, onEdit, onDelete }: CardProps) {
           )}
         </div>
 
-        <h2 className="text-[15px] leading-snug font-medium break-words">
+        <h2 className="font-serif text-[17px] leading-snug font-medium break-words">
           {href ? (
             <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
               {content.title}

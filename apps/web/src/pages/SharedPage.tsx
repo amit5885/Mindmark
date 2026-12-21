@@ -2,9 +2,8 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { Brand } from "../components/ui/Brand";
-import { buttonBase } from "../components/ui/Button";
+import { buttonClass } from "../components/ui/button-styles";
 import { CardGrid } from "../components/ui/CardGrid";
-import { cx } from "../lib/cx";
 import { ThemeMenu } from "../theme/ThemeMenu";
 import { useSharedCollection } from "../share/useShare";
 
@@ -41,7 +40,7 @@ export function SharedPage() {
         <Brand />
         <div className="flex items-center gap-1">
           <ThemeMenu />
-          <Link to="/signup" className={cx(buttonBase, "h-8 px-3 text-sm text-accent hover:bg-accent-soft")}>
+          <Link to="/signup" className={buttonClass("primary", "sm")}>
             Make your own
           </Link>
         </div>
@@ -49,14 +48,14 @@ export function SharedPage() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         {notFound ? (
           <div role="alert" className="mx-auto mt-16 max-w-md text-center">
-            <h1 className="text-xl font-semibold">This link doesn't work</h1>
+            <h1 className="font-serif text-2xl font-medium">This link doesn't work</h1>
             <p className="mt-2 text-sm text-muted">This share link doesn't work. It may have been turned off.</p>
           </div>
         ) : (
           <>
             {owner && (
               <div className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight">{owner}'s cards</h1>
+                <h1 className="font-serif text-3xl font-medium tracking-[-0.01em]">{owner}'s cards</h1>
                 <p className="mt-1 text-sm text-muted">A read-only collection shared from Mindmark.</p>
               </div>
             )}

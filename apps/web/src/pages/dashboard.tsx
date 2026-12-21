@@ -23,7 +23,7 @@ export default function Dashboard() {
   return (
     <AppShell filter={filter} skipLabel="Skip to cards">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{filterTitle(filter)}</h1>
+        <h1 className="min-w-0 font-serif text-3xl font-medium tracking-[-0.01em] break-words">{filterTitle(filter)}</h1>
         <div className="flex gap-2">
           <Button icon={<Share2 className="size-4" />} onClick={() => setSharing(true)}>
             Share

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createQueryClient } from "./api/query-client";
 import App from "./App";
 import { ThemeProvider } from "./theme/ThemeProvider";
+import "@fontsource-variable/newsreader/wght.css";
 import "./index.css";
 
 const queryClient = createQueryClient();

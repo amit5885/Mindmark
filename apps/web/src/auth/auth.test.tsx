@@ -16,7 +16,7 @@ async function fillSignin(email: string, password: string) {
 describe("signed out", () => {
   it("sends visitors of private pages to sign-in", async () => {
     fakeApi({ "GET /auth/me": signedOut, "POST /auth/refresh": signedOut });
-    const app = renderApp("/");
+    const app = renderApp("/dashboard");
     await screen.findByRole("heading", { name: "Sign in" });
     expect(app.location()).toBe("/signin");
   });
