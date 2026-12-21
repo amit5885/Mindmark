@@ -22,7 +22,7 @@ and ask questions about what you saved.
 ```sh
 pnpm install
 cp .env.example .env                   # optional: the defaults work locally
-cp apps/api/.env.example apps/api/.env # API settings (database URL, port)
+cp apps/api/.env.example apps/api/.env # API settings; then fill in the secrets listed at its top
 pnpm db:up                             # start PostgreSQL with pgvector
 pnpm db:migrate                        # apply database migrations
 pnpm dev:api                           # API at http://localhost:3000/api/v1
@@ -41,7 +41,10 @@ Check the API with `curl localhost:3000/api/v1/health`.
 - `src/api/client.ts` is the only place that calls the API. When the access
   token expires it refreshes the session once and retries, so users stay
   signed in for the whole 30-day session.
-- Design: calm and minimal, light and dark. Colors are named tokens in
+- Design: paper and ink, light and dark. Warm paper, ink-dark text, one deep
+  teal for actions, and a marker yellow (`.marked`) for the few words worth
+  highlighting; headings and card titles use the Newsreader serif, served
+  by the site itself (no font service). Colors are named tokens in
   `src/index.css` (`bg-surface`, `text-muted`, `bg-accent`, ...); components
   use only those, so each looks right in both themes. The theme follows the
   system unless the user picks one (kept in localStorage); a small script in
@@ -58,6 +61,11 @@ Check the API with `curl localhost:3000/api/v1/health`.
   if a token change breaks that. Everything works with the keyboard alone,
   shows a focus ring, and the dashboard starts with a "Skip to cards" link;
   a browser test checks all three.
+- `/` is the public front page: what Mindmark does, shown with static
+  examples of the app's own cards and chat (every claim must be true of the
+  app). Signed-in visitors go straight to `/dashboard`; unknown addresses
+  lead to `/`. Sign-in and sign-up show a notebook panel beside the form on
+  wide screens, and just the form on phones.
 - Forms check input with the same shared rules as the API before sending.
 - The dashboard lists cards 50 at a time ("Load more"), filtered by type or
   tag from the sidebar; the filter is kept in the address (`?type=youtube`,
