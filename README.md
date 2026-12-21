@@ -127,7 +127,10 @@ marked `@Public()`.
 - Refresh tokens are stored hashed and replaced on every refresh; reusing an
   old one ends the session.
 - Sign-in and sign-up are limited to `AUTH_RATE_LIMIT_PER_MINUTE` attempts
-  per IP address (default 10).
+  per IP address (default 10), and sign-in also per email address, so
+  password guessing stays slow even from many addresses. Behind proxies,
+  `TRUST_PROXY` says how many there are, so the visitor's own address is
+  used (see `apps/api/.env.example`).
 - `JWT_ACCESS_SECRET` must be set (32+ characters); the API won't start
   without it.
 
@@ -231,6 +234,43 @@ fresh `mindmark_browser_test` database (`BROWSER_TEST_DATABASE_URL` to change
 it), so it can run next to the dev servers. Pages can't reach the internet
 during these tests. The first time, install the browser with
 `pnpm --filter @mindmark/web exec playwright install chromium`.
+
+## Deploying
+
+The website goes on **Vercel**, the API on **Render**, the database on
+**Neon** (Postgres with pgvector). Vercel forwards `/api/*` to the API
+(`apps/web/vercel.json`), so the browser sees one site, which the
+SameSite=Strict sign-in cookies need. Secrets are typed only into each
+service's dashboard, never into the repository.
+
+1. **Database (Neon).** Create a project in the region nearest the API
+   (Render's Oregon region: AWS US West 2). Copy its connection string (the
+   direct one, not "pooled"; it ends in `sslmode=require`).
+2. **Tables.** From your machine, apply the migrations to it once:
+   `DATABASE_URL='<Neon connection string>' pnpm db:migrate`. Real
+   environment variables win over `apps/api/.env`. Do this again whenever
+   a new migration is added, before deploying the code that needs it.
+3. **API (Render).** New > Blueprint > this repository. Render reads
+   `render.yaml`, makes a random `JWT_ACCESS_SECRET`, and asks for
+   `DATABASE_URL` (paste Neon's) and `GEMINI_API_KEY` (optional). When it is
+   live, `https://<service>.onrender.com/api/v1/health` answers.
+4. **Website (Vercel).** Add New > Project > this repository, with Root
+   Directory `apps/web`; `vercel.json` sets the rest. Add the environment
+   variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel uses the pnpm
+   version in `package.json`. If Render named the service other than
+   `mindmark-api`, change the address in `vercel.json` first.
+5. **Check.** Open the Vercel address, sign up, add a card, reload (still
+   signed in), log out.
+
+Notes:
+- On Render's free plan the API sleeps after about 15 idle minutes; the next
+  visit waits about a minute while it wakes. Rate limits are kept in memory,
+  which is right for one always-on server but resets when it sleeps.
+- `TRUST_PROXY=2` in `render.yaml` assumes the path Vercel > Render. Requests
+  sent straight to the onrender.com address can fake their IP address; the
+  per-email sign-in limit still protects accounts.
+- Before real users: set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in
+  Render (Google's free tier may use what it's sent).
 
 ## Scripts
 

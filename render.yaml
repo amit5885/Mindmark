@@ -1,0 +1,40 @@
+# Render Blueprint for the Mindmark API (https://render.com/docs/blueprint-spec).
+# In Render: New > Blueprint > pick this repository. The website is on Vercel
+# (apps/web/vercel.json) and the database on Neon; see "Deploying" in the
+# README for the whole order of steps.
+services:
+  - type: web
+    name: mindmark-api
+    runtime: node
+    # Free: sleeps after about 15 idle minutes; the next visit waits about a
+    # minute. A paid plan stays awake (and keeps the in-memory rate limits).
+    plan: free
+    # Pick the region nearest your Neon database (both in the US west here).
+    region: oregon
+    # devDependencies are needed to build (Nest CLI, TypeScript), so install
+    # them even though NODE_ENV is production. Corepack gives the pnpm
+    # version named in package.json.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build:shared && pnpm --filter @mindmark/api build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # Requests arrive through two proxies: Vercel's rewrite, then Render's
+      # load balancer. See TRUST_PROXY in apps/api/.env.example.
+      - key: TRUST_PROXY
+        value: "2"
+      # A random 256-bit value made by Render; never shown in the repo.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      # Set in Render's dashboard (asked for when the Blueprint is created).
+      - key: DATABASE_URL
+        sync: false
+      # "anthropic" (Claude) is recommended before real users: Google's free
+      # tier may use what it's sent to improve its products.
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false

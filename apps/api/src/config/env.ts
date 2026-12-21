@@ -18,8 +18,14 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z
     .string({ error: "is required" })
     .min(32, "must be at least 32 characters (use a long random string)"),
-  // Sign-in and sign-up attempts allowed per IP address per minute.
+  // Sign-in and sign-up attempts allowed per IP address per minute; sign-in
+  // attempts are also limited to this many per email address.
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  // How many proxies stand in front of the API (0: none, the default). The
+  // visitor's IP address, used by the sign-in limit, is read from the
+  // X-Forwarded-For header only through this many proxies; with 0 the header
+  // is ignored, so nobody can fake their address by sending it.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   // "Ask AI about your cards": which AI answers. "gemini" uses Google's free
   // tier (fine for development; Google may use what it's sent to improve its
   // products). "anthropic" uses Claude (paid, nothing used for training).

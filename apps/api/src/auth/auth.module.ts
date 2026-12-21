@@ -11,6 +11,7 @@ import { JwtAuthGuard } from "./auth.guard.js";
 import { AuthService } from "./auth.service.js";
 import { JwtStrategy } from "./jwt.strategy.js";
 import { SessionsService } from "./sessions.service.js";
+import { SigninEmailRateLimitGuard } from "./signin-email-rate-limit.guard.js";
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { SessionsService } from "./sessions.service.js";
     AuthService,
     SessionsService,
     JwtStrategy,
+    SigninEmailRateLimitGuard,
     // Every route in the app requires sign-in unless marked @Public().
     { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],

@@ -12,6 +12,7 @@ describe("parseEnv", () => {
       DATABASE_URL,
       JWT_ACCESS_SECRET,
       AUTH_RATE_LIMIT_PER_MINUTE: 10,
+      TRUST_PROXY: 0,
       AI_PROVIDER: "gemini",
       CHAT_RATE_LIMIT_PER_MINUTE: 10,
     });
@@ -20,6 +21,12 @@ describe("parseEnv", () => {
   it("treats an empty GEMINI_API_KEY as no key", () => {
     expect(parseEnv({ ...valid, GEMINI_API_KEY: "" }).GEMINI_API_KEY).toBeUndefined();
     expect(parseEnv({ ...valid, GEMINI_API_KEY: "abc" }).GEMINI_API_KEY).toBe("abc");
+  });
+
+  it("reads TRUST_PROXY as a number of proxies, at most 5", () => {
+    expect(parseEnv({ ...valid, TRUST_PROXY: "2" }).TRUST_PROXY).toBe(2);
+    expect(() => parseEnv({ ...valid, TRUST_PROXY: "-1" })).toThrow(/TRUST_PROXY/);
+    expect(() => parseEnv({ ...valid, TRUST_PROXY: "true" })).toThrow(/TRUST_PROXY/);
   });
 
   it("turns PORT into a number", () => {

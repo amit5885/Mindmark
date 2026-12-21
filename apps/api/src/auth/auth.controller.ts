@@ -25,6 +25,7 @@ import {
   type UserResponse,
 } from "@mindmark/shared";
 import { AuthService, type AuthResult } from "./auth.service.js";
+import { SigninEmailRateLimitGuard } from "./signin-email-rate-limit.guard.js";
 import type { AuthUser } from "./jwt.strategy.js";
 
 /**
@@ -55,7 +56,7 @@ export class AuthController {
 
   /** 200 with the user, or 401 "Invalid email or password". */
   @Public()
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(ThrottlerGuard, SigninEmailRateLimitGuard)
   @Post("signin")
   @HttpCode(200)
   async signin(
